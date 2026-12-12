@@ -1,0 +1,35 @@
+# Nitpick's tutorial (nitpick-docs) against the language specification, with the compiler's own
+# source as supporting evidence. Clone both public repos into this folder first:
+#   git clone https://github.com/alternative-intelligence-cp/nitpick
+#   git clone https://github.com/alternative-intelligence-cp/nitpick-docs
+# The commits below are the ones in results/; change them to read another version.
+title = "Nitpick tutorial vs. its specification"
+intro = "You are reviewing the public tutorial documentation of Nitpick, a young systems programming language, against its specification."
+max_findings = 30
+
+[[section]]
+name = "SPECIFICATION"
+role = "authority"
+describe = "the language's reference files and DECISIONS.md, where the numbered decisions D-NNN are the final word."
+git = "nitpick"
+commit = "2db9ee08"
+paths = ["meta/specs"]
+url = "https://github.com/alternative-intelligence-cp/nitpick"
+
+[[section]]
+name = "IMPLEMENTATION"
+role = "reference"
+describe = "the compiler's own source at the same commit (src/, runtime/, lib/)."
+git = "nitpick"
+commit = "2db9ee08"
+paths = ["src", "runtime", "lib"]
+url = "https://github.com/alternative-intelligence-cp/nitpick"
+
+[[section]]
+name = "DOCUMENTATION"
+role = "target"
+describe = "the tutorial pages and their example programs."
+git = "nitpick-docs"
+commit = "a88547c"
+url = "https://github.com/alternative-intelligence-cp/nitpick-docs"
+include = ["*.md", "*.npk", "*.c"]

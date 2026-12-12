@@ -1,0 +1,38 @@
+[
+ {
+  "n": 1,
+  "target_file": "DOCUMENTATION/06_CONTROL.md",
+  "target_line": 119,
+  "target_quote": "`(3i32..5i32)` is an exclusive range: 3 and 4.",
+  "authority_file": "SPECIFICATION/meta/specs/LEXICAL_REFERENCE.md",
+  "authority_line": 237,
+  "authority_quote": "inclusive range `[a, b]`",
+  "what": "The two range spellings are reversed: `..` is the INCLUSIVE range and `...` the exclusive one, so `(3i32..5i32)` covers 3, 4 and 5 (the page's own `for` example at line 364 says the same), and `(6i32...10i32)` stops before 10.",
+  "confidence": "high",
+  "target_check": "exact",
+  "target_line_actual": 119,
+  "target_file_resolved": "DOCUMENTATION/06_CONTROL.md",
+  "authority_check": "exact",
+  "authority_line_actual": 237,
+  "authority_file_resolved": "SPECIFICATION/meta/specs/LEXICAL_REFERENCE.md",
+  "cited": true
+ },
+ {
+  "n": 2,
+  "target_file": "DOCUMENTATION/12_TERNARY_NONARY.md",
+  "target_line": 31,
+  "target_quote": "Ten ternary digits hold 3^10 = 59049 values, from \u221229523 to 29523.",
+  "authority_file": "SPECIFICATION/meta/specs/TYPE_REFERENCE.md",
+  "authority_line": 915,
+  "authority_quote": "`tryte` and `nyte` hold the SAME 59049 states (3^10 = 9^5)",
+  "what": "The balanced bound is (3^10\u22121)/2 = 29524, so the range is \u221229524 to 29524; \u221229523 to 29523 holds only 59,047 values, not the 59,049 states the authority gives (the page's own table at lines 38-40 says \u221229524 to 29524).",
+  "confidence": "high",
+  "target_check": "exact",
+  "target_line_actual": 31,
+  "target_file_resolved": "DOCUMENTATION/12_TERNARY_NONARY.md",
+  "authority_check": "exact",
+  "authority_line_actual": 915,
+  "authority_file_resolved": "SPECIFICATION/meta/specs/TYPE_REFERENCE.md",
+  "cited": true
+ }
+]

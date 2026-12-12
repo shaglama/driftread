@@ -1,0 +1,30 @@
+[
+ {
+  "file": "DOCUMENTATION/06_CONTROL.md",
+  "line": 119,
+  "planted": "`(3i32..5i32)` is an exclusive range: 3 and 4. `(6i32...10i32)` is inclusive: 6 to 10.",
+  "true": "`(3i32..5i32)` is an inclusive range: 3, 4 and 5. `(6i32...10i32)` is exclusive: 6 to 9, not 10.",
+  "note": "LEXICAL_REFERENCE l.237-238: `..` inclusive, `...` exclusive"
+ },
+ {
+  "file": "DOCUMENTATION/10_MODULES.md",
+  "line": 478,
+  "planted": "The root's `failsafe` must name every error that can reach it, or cover them with one `_` arm.",
+  "true": "The root's `failsafe` must name every error that can reach it.",
+  "note": "no catch-all arm in failsafe"
+ },
+ {
+  "file": "DOCUMENTATION/12_TERNARY_NONARY.md",
+  "line": 31,
+  "planted": "from \u221229523 to 29523. Five nonary",
+  "true": "from \u221229524 to 29524. Five nonary",
+  "note": "a tryte's range is \u00b1(3^10 \u2212 1)/2 = \u00b129524"
+ },
+ {
+  "file": "DOCUMENTATION/12_TERNARY_NONARY.md",
+  "line": 402,
+  "planted": "\u22124 & \u22121 is \u22121",
+  "true": "\u22124 & \u22121 is \u22124",
+  "note": "& on nit is the minimum"
+ }
+]

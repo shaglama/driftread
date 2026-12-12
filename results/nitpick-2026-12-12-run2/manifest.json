@@ -1,0 +1,956 @@
+{
+ "title": "Nitpick tutorial vs. its specification",
+ "sections": [
+  {
+   "name": "SPECIFICATION",
+   "role": "authority",
+   "source": "https://github.com/alternative-intelligence-cp/nitpick",
+   "commit": "2db9ee08c0f88aa431e091a49b4fd402e44468c1",
+   "files": [
+    {
+     "file": "SPECIFICATION/meta/specs/AST_REFERENCE.md",
+     "lines": 694,
+     "sha256": "b6d2603a2fc3377db1ee7c3659bfa36598b36a93261b5e750bfd265c236d0737"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/BUILD_REFERENCE.md",
+     "lines": 724,
+     "sha256": "f7aa53eb93ee8cca51cb3019fd26d9ee6691c591dbb1d3e05a46c160921b7a8f"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/BUILTIN_REFERENCE.md",
+     "lines": 461,
+     "sha256": "3078db3856d58eff704f4819ef111c95ee56e7405e7cb0135df4ce8f846ada5f"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/CONCURRENCY_REFERENCE.md",
+     "lines": 755,
+     "sha256": "432403ddf6ccfa78c889dc9e7ba63b9d0083f2bf13033b5bad5db64f8d394a09"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/CONTROL_REFERENCE.md",
+     "lines": 642,
+     "sha256": "cf3d409eda40912e8ba0000df6902a4fba00d797af553a5ff6c64a928c7d1962"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/DECISIONS.md",
+     "lines": 25214,
+     "sha256": "9a812a55c7fcbac0a6a78b8163d3e3eb11549c23855cbe91b10afc69a17a48da"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/FORMAL_DRAFT_AUDIT.md",
+     "lines": 182,
+     "sha256": "d8c00a6b0d06c9238388a3490dfb901cfca36aa8debdb9c93852578a9cf91740"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/GRAMMAR_ADOPTION_CONFLICTS.md",
+     "lines": 672,
+     "sha256": "4e5e9258e4cbe9e2fe40ed7943ed18c07be86a95c79923a76d35e88a07695fd2"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/IO_REFERENCE.md",
+     "lines": 304,
+     "sha256": "4271b1dfb5633d9afe4b1988b47d3cbc9c269cc1c8f8e393baabaeb7949a659f"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/LEXICAL_REFERENCE.md",
+     "lines": 487,
+     "sha256": "f99daa5fce28076e24486e346621f4f4290eae6501f627664101b6918f5ef2ea"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/MACRO_REFERENCE.md",
+     "lines": 918,
+     "sha256": "eea112518773c7e3a3729e1bc96952ee9c98309b52e8448ba31b9aba9ea8027d"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/MEMORY_REFERENCE.md",
+     "lines": 761,
+     "sha256": "17a6991c5e443747c717033cca5813917930e888e37d18eee94208f6003bf320"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/MODULE_REFERENCE.md",
+     "lines": 366,
+     "sha256": "0e96987bc89420cd578bc3fda63ccbb39cead6e7158c6a0a6cf0f1d03add8986"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/OP_REFERENCE.md",
+     "lines": 480,
+     "sha256": "cd2b265cf843d9979ce4b07481a49f2dd2af60253b1f02c9fb376b466a0ea0f6"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/PRE_PLANNING_REVIEW.md",
+     "lines": 341,
+     "sha256": "91a8e3cbbd1e6eb1ad1ee441c636593a7f0f95233ac4a8bf6f45edf519920f35"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/PROTOTYPE_DELTA.md",
+     "lines": 315,
+     "sha256": "1fcf9f52ffa7d817136539a7dfcde5c1c1df26677d8d48058121b6bd0ef1cc35"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/SAFETY_ARCHITECTURE.md",
+     "lines": 152,
+     "sha256": "eaecfd2eb7c9b2e3f292b079c26c4802bff3050801cbea776eb2d757a6eec6b3"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/SPEC_GAPS_AND_AMBIGUITIES.md",
+     "lines": 89,
+     "sha256": "8c29cdd0f00899e3224ed4e9c49dcb418ab646877695ccc9e6b8d5aad2b8d705"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/TCB.md",
+     "lines": 790,
+     "sha256": "8e42efa39e5a9854b3517e733a09b0561d7f716398b0a229f0a8fdae8e76df39"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/TRAITS_REFERENCE.md",
+     "lines": 954,
+     "sha256": "e1d8bce31f83d3dcc54d493d5da078500cd2f387840419149075a00b5368c108"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/TYPE_REFERENCE.md",
+     "lines": 2703,
+     "sha256": "694221d8b4f680727d096366c2c85f348758490006c1c5b8e9613786dc50a29c"
+    },
+    {
+     "file": "SPECIFICATION/meta/specs/VERIFICATION_REFERENCE.md",
+     "lines": 2490,
+     "sha256": "3c51a590a9a3ff6b631f257e7cf5b73ca316a8729cae29071264b6401636c111"
+    }
+   ],
+   "skipped_binary": 0
+  },
+  {
+   "name": "IMPLEMENTATION",
+   "role": "reference",
+   "source": "https://github.com/alternative-intelligence-cp/nitpick",
+   "commit": "2db9ee08c0f88aa431e091a49b4fd402e44468c1",
+   "files": [
+    {
+     "file": "IMPLEMENTATION/lib/nbridge.npk",
+     "lines": 895,
+     "sha256": "c0eccda7605af96a43aa13f9059cb9137f6db9ba4c575f2b5a02e1583c44dcc8"
+    },
+    {
+     "file": "IMPLEMENTATION/lib/nfs.npk",
+     "lines": 361,
+     "sha256": "d5448b1c6b343ebae7b246a9f221750da7e1ef3b92fce72d93cbbe4f365b490c"
+    },
+    {
+     "file": "IMPLEMENTATION/lib/nhash.npk",
+     "lines": 176,
+     "sha256": "a26bb3f1d8578b6ae346d8ed205921b778c9852abc9474d56554449e25808b51"
+    },
+    {
+     "file": "IMPLEMENTATION/lib/nio.npk",
+     "lines": 232,
+     "sha256": "73291ace6e2ebc73fcf5896ae5f2c755c1384e37970f9d01c8d5f099820f147c"
+    },
+    {
+     "file": "IMPLEMENTATION/lib/nproc.npk",
+     "lines": 400,
+     "sha256": "e12f72506117a7f76207bf65031bdb0e12cf497158b19ac28fa235881ef82069"
+    },
+    {
+     "file": "IMPLEMENTATION/lib/nstr.npk",
+     "lines": 82,
+     "sha256": "027fe92d5d5400fac20e7e55c382a4eb36385f2eaff631fee5386d02208111e1"
+    },
+    {
+     "file": "IMPLEMENTATION/lib/nsys.npk",
+     "lines": 268,
+     "sha256": "0a7a78c974972d0210b85ec07c84bda0320f89d62b20585654f56873277d3494"
+    },
+    {
+     "file": "IMPLEMENTATION/lib/ntensor.npk",
+     "lines": 112,
+     "sha256": "54f7e84239f0d91c160469195b3b95345ca7b9f11cdd0af7357cb1bd47262c6d"
+    },
+    {
+     "file": "IMPLEMENTATION/lib/nvec.npk",
+     "lines": 120,
+     "sha256": "18e15b07d4850e44d205395c75f4e7b10aa77ba45176207e7bfe21dbbd3824fc"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/README.md",
+     "lines": 300,
+     "sha256": "d3f7c5b4b99cf716eb8b867576239b3aa2873f37c182cfe44587702f0b00b908"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/atomic-lost-update.ctl",
+     "lines": 15,
+     "sha256": "3c389a8ef3355cd7b177be5de081d53d091062039d82c38edf9924495a8a1322"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/drop-due-stamp.ctl",
+     "lines": 14,
+     "sha256": "674b9c76efd2ceb6b5d568b5a7d7893d05695c96824fdfa618ced655d55b9924"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/drop-duenow.ctl",
+     "lines": 14,
+     "sha256": "34e7e9aff4ca04dbbe43c9585c75f8ee9cdbbd1b27b7da11af1cb6db573a9a47"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/drop-keep-path.ctl",
+     "lines": 16,
+     "sha256": "3bfb4c88b7361e0f06987bb3c41275e6178a39c4b82d220efac2b92f5d140017"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/frozen-traps.ctl",
+     "lines": 25,
+     "sha256": "152e55c9c47cac8c1adaa656938c058d136aecbbda7f552a117d889e95a1500f"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/heap-mutex-in-failsafe.ctl",
+     "lines": 15,
+     "sha256": "5adedaab0c7e3a6231af4ab4c8d9e86d4b72281d9f47055bc12dd3e96eb33f53"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/index-read-then-write.ctl",
+     "lines": 17,
+     "sha256": "d1493edca504f94337b945391322c478d66fd2a2b94751a2959f9588d449e1f4"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/link-without-cas.ctl",
+     "lines": 23,
+     "sha256": "3ec34a1c060a28806b96a6e14c91db4c849af54f822d6e9f7fffaabbd8e0f88d"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/no-rouse.ctl",
+     "lines": 12,
+     "sha256": "db36bf3512fd9a1b38dcd763f0262df04160986724796e0955e06dd0ece669ba"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/no-stop.ctl",
+     "lines": 11,
+     "sha256": "dccd0b91117eb9be3f57e82fd70deaba9fa28797b9428bf1bc33efd835fecc9a"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/old-arbitration.ctl",
+     "lines": 37,
+     "sha256": "c27acdb2a61e95011b17cb989554d474155df06f650ddc891985ad61cd93d3ee"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/old-loser-exits.ctl",
+     "lines": 27,
+     "sha256": "7c206de533eeb2a24763a753a1860100065e34fbf5cdf75cab84462b09a81d5e"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/store-release.ctl",
+     "lines": 11,
+     "sha256": "3022a57e784f07512e0db6095bec5754924eaf32e4f251adfa6aa0446494bdda"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/unconditional-apartness.ctl",
+     "lines": 16,
+     "sha256": "fef7789d13dc71d0ec038d2775dbcd3151c3bfbe389089e95a137838ecbd41af"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/controls/wait-expecting-one.ctl",
+     "lines": 16,
+     "sha256": "e9d6257c721cb81138d9fa0b05505409eb66a0d57829d68cb4f314c52c8783b2"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/npkx.ll",
+     "lines": 2091,
+     "sha256": "245ded9e97f1941d0dd91d520c03408cf5989c87e76d9ed211e5445e36d59aca"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/explore/unrouted.txt",
+     "lines": 17,
+     "sha256": "320d77d4ea78e72b8d0ceb9140e7af43ccda44fc183a4a1c845300ae1f5b8d9c"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/models/channel-table.model",
+     "lines": 66,
+     "sha256": "788c31fcff5a46055d2c3ba286fd847c703e0cf2cab5d5ea75f7699d1629d0bd"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/models/driver-registry.model",
+     "lines": 58,
+     "sha256": "9af9800d73ac2588d229c0f4953a0b2c605a9435a7e43d55755e57e958d02c8c"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/models/futex-mutex.model",
+     "lines": 86,
+     "sha256": "e24e3c9c6f0bc54571191685403ebb2954ce98b4b48cc0b27a4e150928bb978c"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/models/park-unpark.model",
+     "lines": 156,
+     "sha256": "1355abea4dd325e836803f1e2a03b94e33f36459fc31eee1c46775f502343fcf"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/models/reactor-io.model",
+     "lines": 106,
+     "sha256": "a060c0db13337e30469a0a249d06003d5d028b60b2a0dfd4ea43875b62b86f62"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/models/shared-arena.model",
+     "lines": 69,
+     "sha256": "699273e01884c9643ecbfaa6296614e788bbd6d26387fda40a8149a00df4b822"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/models/trap-route.model",
+     "lines": 192,
+     "sha256": "61600fe8e7342e6c8aeaacce8665cce8178d4866a22c9cad914f266fda5b64e9"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/npkrt.ll",
+     "lines": 7943,
+     "sha256": "9d7e2b55046431ee6237102efb9c4ed02b6f1dca8938c04ab817b82d4b31f73b"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/npkrt.obligations",
+     "lines": 411,
+     "sha256": "ec586477c453a2dd2dfc64748208525e789bd16e30e727a4a14d141eb56ba6e9"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/npkrt.spec",
+     "lines": 1282,
+     "sha256": "6a7c71532b60bcaefe428515c8912f4ba2fe9987a4e34651b5665556d0aa1647"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/tests/frames.ll",
+     "lines": 102,
+     "sha256": "4e964f745f852bae3847e11f21470c1d4f8666af27291dff93119c079acd859a"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/tests/hwconc.ll",
+     "lines": 78,
+     "sha256": "69f547b9f164aac5aa9a7e7fe60e812c94d7fae8763931e4b2d4c75635850981"
+    },
+    {
+     "file": "IMPLEMENTATION/runtime/tests/shared.ll",
+     "lines": 79,
+     "sha256": "6206172be336561e43d835eae183a29e8f0b81945749406174990b15614fb2c4"
+    },
+    {
+     "file": "IMPLEMENTATION/src/.gitkeep",
+     "lines": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/.gitkeep",
+     "lines": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/cast_bounds.npk",
+     "lines": 124,
+     "sha256": "4af4f6fff48f1cad43416032d878763a0c85107f058e7219470673d63e8f0269"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/emit_program.npk",
+     "lines": 2356,
+     "sha256": "fed20e1b6f95cd3ef875a3273cdbe2d455af196ac27707dd381095252cf226b5"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/ir/.gitkeep",
+     "lines": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/ir/emit_codes.npk",
+     "lines": 27,
+     "sha256": "e2aa2cb815caacb73956ce0b6ff06e5372364b8d286b7d65f3ccc4ef86986b7c"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/ir/ir_expr.npk",
+     "lines": 12544,
+     "sha256": "1fd244c025a6eaf541db1cccc00761a390837b84219b548f65a5bbcd68251dda"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/ir/ir_func.npk",
+     "lines": 1726,
+     "sha256": "0290398b51222bcbd897d895f6f439e32cad0c31275fce3d625adb3a83ca0de4"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/ir/ir_rules.npk",
+     "lines": 1100,
+     "sha256": "63386564aa2536bac0d4da7ad53f785bc6496bfef4af724b2bb1ef7b9e5c8e4d"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/ir/ir_runtime.npk",
+     "lines": 314,
+     "sha256": "5ddfd7228f5394f07d439ac76764310e25bcf697e4d27c162fd0891335398517"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/ir/ir_stmt.npk",
+     "lines": 4492,
+     "sha256": "ecd0467da3b8cb36edc59869892e03816065d0130f499fe1f4343f3180325ba3"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/ir/ir_types.npk",
+     "lines": 1259,
+     "sha256": "b35a83f62ecbf57ba76cd23dd13092d36a095902ee7df97481254c5535f80643"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/ir/ir_writer.npk",
+     "lines": 842,
+     "sha256": "30fea706df3fa6dcd07294c66f162e4a276ed260908a583d33c70a92fed3e150"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/layout/.gitkeep",
+     "lines": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/smt/smt_encode.npk",
+     "lines": 7795,
+     "sha256": "df6034a052fe260846741d235c05781182ca5e0c4515679ee5a937a8d8b357b5"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/smt/smt_kinds.npk",
+     "lines": 191,
+     "sha256": "de298d962906668e215e2245d93d56e3a974a1f529d00f73a19e2a984d0e462b"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/smt/smt_manifest.npk",
+     "lines": 233,
+     "sha256": "a71aaa8f840ea8e960cef25e64d9f6e7ee5f89e89eded44e7c93355e772f166f"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/smt/smt_obligations.npk",
+     "lines": 240,
+     "sha256": "8f4fdb861750fef2fd5a7aa0fbbecedf2b04b983bcc02285282dd6db6333bbbd"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/smt/smt_table.npk",
+     "lines": 349,
+     "sha256": "63da986f0008545c2ee5fc38653b8bfbe3ae3d3579a3c71fabab58b4b798b89e"
+    },
+    {
+     "file": "IMPLEMENTATION/src/backend/smt/smt_writer.npk",
+     "lines": 227,
+     "sha256": "b384b23c7484e2759e55d7500c2ee7bd8f1199109fd938b449a150b71152651e"
+    },
+    {
+     "file": "IMPLEMENTATION/src/driver/.gitkeep",
+     "lines": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "file": "IMPLEMENTATION/src/driver/pipeline.npk",
+     "lines": 837,
+     "sha256": "dba80579479570ac052f25fb344dd33d50e47988cbbd4cab1ae8e0d2a0e4448b"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/.gitkeep",
+     "lines": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/analysis/.gitkeep",
+     "lines": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/analysis/alias.npk",
+     "lines": 5173,
+     "sha256": "ee798b226e415c6678f9cd55fe62edfe88101974ab3f9a24864df8bd468d9216"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/analysis/analysis_codes.npk",
+     "lines": 400,
+     "sha256": "3ca80ecb1f2b2b72beaf1a727a8ebfe7ffa29011278e25022de88837588001db"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/analysis/bindings.npk",
+     "lines": 2854,
+     "sha256": "1e7c350d403129165b3750722b5193e5b1bd614717ae0911ad86bddb475db3cf"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/analysis/escape.npk",
+     "lines": 10570,
+     "sha256": "69305069908bdd1738b3b985b770081abdebc633a9de3021baaf036cb4f95211"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/analysis/exhaust.npk",
+     "lines": 762,
+     "sha256": "aad894dae9442bebf86ef19d148c6a830d6aaa30a814de2bc0f21b7a030f890c"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/analysis/locks.npk",
+     "lines": 1608,
+     "sha256": "238d089a1ff65b81047e44062d8f6a71d647ad0c4e4aa08da7ae62965f4e7cb3"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/analysis/reach.npk",
+     "lines": 1207,
+     "sha256": "81854f3aa850c87d7bf9d66def6abcc5462dd8ebb4cafb1f758a15890031c1e6"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/analysis/recursion.npk",
+     "lines": 226,
+     "sha256": "6b4d2066467ecc1d3fd8f8eedeac360c41991764e5585c31a7b03efd34cc3831"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/analysis/suspend.npk",
+     "lines": 1108,
+     "sha256": "6c59438d1fa31d79f44e10e94c9df2d35004f73e791bd89673c397abbad57970"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/analysis/wild_places.npk",
+     "lines": 1177,
+     "sha256": "04a488517118b86e20a27e7d6384b26da5d1dec3896f6efddd972a4ff1175f0d"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/ast.npk",
+     "lines": 1035,
+     "sha256": "6362df8c6116148889e4f6903d9664349892badc4e438ac6707922f5f5f5f8da"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/ast_depth.npk",
+     "lines": 220,
+     "sha256": "ef2b6fb74cc753701f8b6499e7e1f7ee233847ad0e527af93d521796eab9ce8c"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/ast_kind.npk",
+     "lines": 175,
+     "sha256": "4c2bb961b8b3d60395d89b0a4cc731bfb7e54f4685a4f8e6eda1b25952e7b4af"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/builtin_types.npk",
+     "lines": 154,
+     "sha256": "c60de223a91d05099472b1c7000e07b613b93d74e7ef4987f98dcfbf40a5ebab"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/builtins.npk",
+     "lines": 492,
+     "sha256": "84366b43d91f0740de792542e0fb49d8a41e8b162297a2ffdcf470736c488f73"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/diag_codes.npk",
+     "lines": 36,
+     "sha256": "84e7f29f7f1bc3389db76a2587ce8ac0eb2ad6cb839b57c846811e5f3219e8ea"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/diag_writer.npk",
+     "lines": 144,
+     "sha256": "cbc814d532a7a64691c01477a047fcd643548a0ae31c0cf6db5193f2d51825b5"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/diagnostics.npk",
+     "lines": 454,
+     "sha256": "83522ee87dc9af67216e745076713a433e1369b01190e327b0a8376d946f81e9"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/escapes.npk",
+     "lines": 204,
+     "sha256": "50118f4a2b4c57fb9a9aa121771d833cfae41275e4fcc2ab92f777f450d3b015"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/expr_types.npk",
+     "lines": 697,
+     "sha256": "607729a8624dae9b5709334656b9661c9784c689f49cb85d8664503d8af8f010"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/flags_families.npk",
+     "lines": 24,
+     "sha256": "b60070cd1bea7b515e0dc6173cf686bc5055f000469cb94525972163cddf5d34"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/intern.npk",
+     "lines": 256,
+     "sha256": "5e7fff3460a809fea185e37cbe662d3729021a7f8b9b87eeb516a3ddcb6fb706"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/keywords.npk",
+     "lines": 214,
+     "sha256": "988f1b40921be770f5fd7876bc09545053c473a3436b5fd85473a93b76b6cc05"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/lexer.npk",
+     "lines": 670,
+     "sha256": "c768269a300bd9d090733b929a1354b3c4b9899fc64e24e098127f4e062ca94e"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/macro/.gitkeep",
+     "lines": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/macro/bridge_codes.npk",
+     "lines": 26,
+     "sha256": "2170093354b3b17c905c6c5b8c49d4660898719b7f6528fad8830b0321a83d45"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/macro/bridge_stubs.npk",
+     "lines": 530,
+     "sha256": "5b5ade7d32362ac0446a2872b319e04327832fbf63e5576ee3388e739cac1bf3"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/macro/derive_codes.npk",
+     "lines": 66,
+     "sha256": "0d06c3c75cdfc0434938cdd87a5fbf6877f33804143a643a8caa8bf35a59a223"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/macro/derive_gen.npk",
+     "lines": 1532,
+     "sha256": "3349ecf4ffa442761748eb3b5455e30a50bf27b84d901068f6f82eceb8e9559f"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/macro/expand.npk",
+     "lines": 3781,
+     "sha256": "7d154acee8c01d3393d44f9481ce02e960c2a506287bf2b7053154bd91cd6233"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/macro/macro_codes.npk",
+     "lines": 82,
+     "sha256": "bbf98017bf7546937ace6305823b80f1d30302da15715975a1bd0e53153ca14a"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/module_graph.npk",
+     "lines": 1634,
+     "sha256": "a3285dbf1403825d3505f9cc4682afa8049fa90aa54cb7de441fe7f99ff07ea5"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/num_width.npk",
+     "lines": 246,
+     "sha256": "a0c84abf7d238817d279072be19c5faced6e0d945899acc7a1e52f50799d997a"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/numeric.npk",
+     "lines": 919,
+     "sha256": "6411488091db55b1a21dcbd54ea348365a707f511b66bc752fd33d413a37a170"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/operators.npk",
+     "lines": 350,
+     "sha256": "eb5ee206ca4e0e14f288f81c394685227f970e2732e9191454ff0a01c961ed33"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/parse_codes.npk",
+     "lines": 66,
+     "sha256": "08d9dd835a8cd28b892179363d0f918ab837558eaa482eb472c714f58b7b8322"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/parse_decl.npk",
+     "lines": 1943,
+     "sha256": "42a1cbc32df926421b85860e604571ba8639a26095c4ef9effa8b23196655186"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/parse_decorate.npk",
+     "lines": 356,
+     "sha256": "dad0b26ad063db040c1d5fe55d73adae8e1f0bf0f43e39a2b1652281bb512608"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/parse_expr.npk",
+     "lines": 1164,
+     "sha256": "148d7953805460ab66b39bb9be713efb77ebe3d5d8908d2e12057dfb3a2bdf5d"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/parse_pick.npk",
+     "lines": 575,
+     "sha256": "f5c770cf803ebfc0d9f9625a9430c699b0bd5e96589657efc042f9c260b1b73f"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/parse_stmt.npk",
+     "lines": 964,
+     "sha256": "37dcc20ecdce4e02485a1eaf7fd9ab4aa0e1884e26a610771563a1c7b17e7445"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/parse_type.npk",
+     "lines": 437,
+     "sha256": "f5eb8af540be5478930accf6253c6ba4440a755feb65c4ba280e00bde2ae69a6"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/parser.npk",
+     "lines": 563,
+     "sha256": "99b58ad713b9dc3dbdc81555155e8eefa3bcebbcd425fda744c6f7de2b26d2ed"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/paths.npk",
+     "lines": 248,
+     "sha256": "813c8c3db4e40c5de82af1827af532efed5e1cf0ca94c4404d90ad8f4a754967"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/prelude_names.npk",
+     "lines": 39,
+     "sha256": "3d96a9fdd5b7b341e6ca214b1327b2080e8740079de4308efb542fc9a964da1b"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/prelude_source.npk",
+     "lines": 12,
+     "sha256": "a10a1300d769836f17ca584a8f7891f2c8ea210bdfcb8054110c76c44314a396"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/resolve.npk",
+     "lines": 1442,
+     "sha256": "415e4258c4b79e1d34f651fea244403770e7efa575d2629ab561adf86cc43ca8"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/resolve_codes.npk",
+     "lines": 69,
+     "sha256": "6a094b7d024428c5731d435f510ab2ee5ddc21c8a9174f53024caeb6f187cc59"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/resolve_path.npk",
+     "lines": 226,
+     "sha256": "7e9051dbb2097d232e7ffc96c92374ea4703e87dd08b8a8f260937b915338e6f"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/scalar_table.npk",
+     "lines": 109,
+     "sha256": "4b2098b7e9e0b528511b1dda0bf77ec83cf3513f1d3b39bb93ad1597fd094ffc"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/source.npk",
+     "lines": 308,
+     "sha256": "3b102c596837f052952ab9eba97e780bee63ea8b7610791b16b830660c80820e"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/source_location.npk",
+     "lines": 58,
+     "sha256": "7ab39e86af477315b094bf1a84733e11ce8bed871ba742ddeaa843abf847debe"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/symbols.npk",
+     "lines": 1509,
+     "sha256": "e471d03d5177500abed26d73793ff3814fb6bf30e8bf6003b6eea63d5ce18487"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/token.npk",
+     "lines": 132,
+     "sha256": "73bd62bbea4642055af5f3d838e4298d51502a7e5421bd9bb0b77e854ef66dae"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/token_kind.npk",
+     "lines": 306,
+     "sha256": "d3abf598967c96efb27f4d51351a26315a0f4dbdfcc595263bc3dff68db5e95c"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/token_name.npk",
+     "lines": 366,
+     "sha256": "a26f6887445b4860c9aee34a6e371b36492ba13612d1baff8f2c7d260fcf0ecb"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/type_cast.npk",
+     "lines": 737,
+     "sha256": "3531ae2928f93cd1ccf892d617b0a8d8d23fbbb29d17c7be1455a52731522358"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/type_codes.npk",
+     "lines": 779,
+     "sha256": "625dc8e6e7045454fca57c2b0a4d3a17432f7e0cb3859236ef546c831f28aa99"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/type_decls.npk",
+     "lines": 303,
+     "sha256": "0265299883ce9001bb0f7e59027c5b56859edd61720616ffcbbf16550c68f83c"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/type_expr.npk",
+     "lines": 6242,
+     "sha256": "a9f7052aea3ba10207dcdbc5b2c91d3b3250457fc120e107c35d497667d7b724"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/type_generic.npk",
+     "lines": 516,
+     "sha256": "7fdd785d44bba786f0da362d71f7226a2475f62c789ee27dfefcf0c9ab9a9f1d"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/type_layout.npk",
+     "lines": 1032,
+     "sha256": "966994a665e2c1b9256f9037ad48f13a11162412d282849ea5d5fed0f2485688"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/type_members.npk",
+     "lines": 4707,
+     "sha256": "8a658eed6d762be4e52d01e44279d8a22e31ba5325290b64cf8e69d25069a32e"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/type_names.npk",
+     "lines": 319,
+     "sha256": "1c1ae6b8a4008e1379e801bd9828599e4eddd5b575e7d4a65103d9ed026480ea"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/type_resolve.npk",
+     "lines": 4599,
+     "sha256": "b0bbafc69bbd6f5542cd58b9589a6e2f2f2773e6ca660939196a47df93ee5c09"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/type_stmt.npk",
+     "lines": 4564,
+     "sha256": "7394e0c007ae2748d9bcfbd6f4e31b920bda806b337ebfda7c2d2df928afb6c4"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/type_trait.npk",
+     "lines": 3924,
+     "sha256": "a1a4ac0e1bbe350be4c75a77e3f22e1c26202e9f95312ffb89f921163057a2cf"
+    },
+    {
+     "file": "IMPLEMENTATION/src/frontend/types.npk",
+     "lines": 2641,
+     "sha256": "0b2e6ef23bba6cbc78455d46d3559609b4046f6ac2295b8ac9c94885a9133a43"
+    },
+    {
+     "file": "IMPLEMENTATION/src/npkc.npk",
+     "lines": 362,
+     "sha256": "1406e10d74bbfe191c608a493fd6c3fbf1ac6d14f6a8ac3d2582cc4f56089ebe"
+    },
+    {
+     "file": "IMPLEMENTATION/src/prelude/prelude.npk",
+     "lines": 2417,
+     "sha256": "c23940f996b0bf273fe8aa96fd9d4b672e3fb0d87ff457d504689d639eec3330"
+    }
+   ],
+   "skipped_binary": 0
+  },
+  {
+   "name": "DOCUMENTATION",
+   "role": "target",
+   "source": "https://github.com/alternative-intelligence-cp/nitpick-docs",
+   "commit": "a88547c539bc07a8da2815f646e05f07e96f01db",
+   "files": [
+    {
+     "file": "DOCUMENTATION/01_QUICK_START.md",
+     "lines": 224,
+     "sha256": "60f63467f1fe034a3d528735d97d3936dcfb9e976f4140c40d4d0720237cceba"
+    },
+    {
+     "file": "DOCUMENTATION/02_CHEAT_SHEET.md",
+     "lines": 235,
+     "sha256": "351287276b8212a1f8ba091f855efb9a0a35dace80d7c01cbc8725042a1027b0"
+    },
+    {
+     "file": "DOCUMENTATION/03_DRIVER_MODEL_GUIDE.md",
+     "lines": 210,
+     "sha256": "86a42a6b33531386e9242a95365a18a8a33271909753e0cb1463563be15ff9b3"
+    },
+    {
+     "file": "DOCUMENTATION/04_NUMBERS.md",
+     "lines": 426,
+     "sha256": "439693bc307558c0f0a165ad8b04e4234f5df26ac4c73cd2e73cfa4301cd33f4"
+    },
+    {
+     "file": "DOCUMENTATION/05_ERRORS.md",
+     "lines": 374,
+     "sha256": "68be57a31ba2c1de85d50acd802dc32b695b3f57046ee9da951a7be6a55b83ea"
+    },
+    {
+     "file": "DOCUMENTATION/06_CONTROL.md",
+     "lines": 559,
+     "sha256": "9282115d1e3bfc6109b0e1956873f283815c42582270e16e523e76b407df160a"
+    },
+    {
+     "file": "DOCUMENTATION/07_STRUCTS_ENUMS.md",
+     "lines": 381,
+     "sha256": "8a526331cee9de52c20de9491f9573e8e5d0f75a6395f4cb2ca5d6ce66a46da0"
+    },
+    {
+     "file": "DOCUMENTATION/08_STRINGS_MOVES.md",
+     "lines": 287,
+     "sha256": "66b7415257bb2fb06202d90b17611aacb30f1bb05af25f1515fbca2afd365620"
+    },
+    {
+     "file": "DOCUMENTATION/09_ARRAYS_LISTS.md",
+     "lines": 345,
+     "sha256": "19b1abe4a72544489da5bd8595ed852f7f352e94640313cf2fecdeb6e2bcead1"
+    },
+    {
+     "file": "DOCUMENTATION/10_MODULES.md",
+     "lines": 481,
+     "sha256": "9bdec47bdda390656cf845b4d181e56cce18c918eab3c4262a2464ddf91c50b0"
+    },
+    {
+     "file": "DOCUMENTATION/11_GENERICS_TRAITS.md",
+     "lines": 383,
+     "sha256": "b6e122b6dec4edf4437ad119e154c43cbc27e2bb4fc122b6861bc7c5e82d4988"
+    },
+    {
+     "file": "DOCUMENTATION/12_TERNARY_NONARY.md",
+     "lines": 415,
+     "sha256": "1a0fef5f82e420c62877b8e8d38873c631f3388dea3c729fc783d4ebd5bb5b78"
+    },
+    {
+     "file": "DOCUMENTATION/README.md",
+     "lines": 38,
+     "sha256": "3a5a9e8a486ca73a0985c744eb6d1630c5efc19f653b013fcb5ea3cc932c9740"
+    },
+    {
+     "file": "DOCUMENTATION/examples/01_hello/hello.npk",
+     "lines": 23,
+     "sha256": "5b9a66625d50e385c60d61714b494bcc89bab9e31f5175189d1ba6e79e172aee"
+    },
+    {
+     "file": "DOCUMENTATION/examples/02_driver/canvas_driver.c",
+     "lines": 65,
+     "sha256": "9405779e61fdc2798c88733b70f91f284dd56e71ea48157a44bd81bf838eac11"
+    },
+    {
+     "file": "DOCUMENTATION/examples/02_driver/gui_bridge_poc.npk",
+     "lines": 73,
+     "sha256": "5be34564217d43a7e0b6c2e1b970d801d417d0879d4091061d1d204b879baf6d"
+    },
+    {
+     "file": "DOCUMENTATION/examples/03_contracts/README.md",
+     "lines": 452,
+     "sha256": "7a2a1e16c29fb3f0e9282dc44726bba450e20425938c962f807f25a73a669673"
+    },
+    {
+     "file": "DOCUMENTATION/examples/03_contracts/contracts_ens.npk",
+     "lines": 33,
+     "sha256": "e110d469acbc3c253addbd7d3f5fcec55af093c9dc9e53380cc8fb028ebb2e33"
+    },
+    {
+     "file": "DOCUMENTATION/examples/03_contracts/contracts_never_fails.npk",
+     "lines": 35,
+     "sha256": "dda0c14e99d044f6450f28def237b15585932d096d17293872f415c0f3040ac3"
+    },
+    {
+     "file": "DOCUMENTATION/examples/03_contracts/contracts_nonnegative.npk",
+     "lines": 33,
+     "sha256": "cb8941a00fe40794e5aa00420e8183557084c04c02a827fcea4f66781b9a7010"
+    },
+    {
+     "file": "DOCUMENTATION/examples/03_contracts/contracts_ok.npk",
+     "lines": 43,
+     "sha256": "5ceb12f186ff3c5d2781e0bbe14062fa56bd3b7455c646f80bb525c8d052d771"
+    },
+    {
+     "file": "DOCUMENTATION/examples/03_contracts/contracts_raw.npk",
+     "lines": 34,
+     "sha256": "58903f5c7332fda07d075f5bd2e61e2d55854e1d71a6c5e3ef2a5b3e1b32e1bf"
+    },
+    {
+     "file": "DOCUMENTATION/examples/03_contracts/contracts_req.npk",
+     "lines": 33,
+     "sha256": "796d7bab68ca42d6784ff461c5316f696049c372d25b61ac2f4af2b66dc91693"
+    },
+    {
+     "file": "DOCUMENTATION/examples/04_limits/README.md",
+     "lines": 279,
+     "sha256": "b4ce9bf2c2e5bec8fc4274b051ac9e5e87e1ce0f2483f9b7d52d7f6908a25b2f"
+    },
+    {
+     "file": "DOCUMENTATION/examples/04_limits/limits_addr.npk",
+     "lines": 28,
+     "sha256": "e6fdced404947d5c3d4f188dcb525882c274e3a5911f0af8fb08c6492fc98fa3"
+    },
+    {
+     "file": "DOCUMENTATION/examples/04_limits/limits_ok.npk",
+     "lines": 52,
+     "sha256": "1285069938340b92740221aa2d3986b23a3de78dddb757b80edd9360af77bb79"
+    },
+    {
+     "file": "DOCUMENTATION/examples/04_limits/limits_trap_field.npk",
+     "lines": 30,
+     "sha256": "9d60d572cfca3691386a20e4d9069077a9e3c57d73264848a5cf83d86d0e634f"
+    },
+    {
+     "file": "DOCUMENTATION/examples/04_limits/limits_trap_local.npk",
+     "lines": 23,
+     "sha256": "a466d9255cac8f3baac0f1c0414e455f82b1014df0421b0944de8de37cbcbd5f"
+    }
+   ],
+   "skipped_binary": 0
+  }
+ ],
+ "corpus_bytes": 11386000,
+ "corpus_sha256": "a9febdfb36bb7167df4e0adc4939e43982f12f540ab313ca3f3e4abf84ef179a",
+ "est_tokens": 3603165,
+ "plants": 4
+}

@@ -1,0 +1,20 @@
+{
+ "model": "subq-savant-1.4",
+ "usage": {
+  "prompt_tokens": 3619049,
+  "completion_tokens": 98768,
+  "total_tokens": 3717817,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 98176
+  }
+ },
+ "seconds": 1530.9,
+ "finish_reason": "stop",
+ "done_seen": true,
+ "reasoning_chars": 417350,
+ "effort": "low",
+ "max_tokens": 200000
+}

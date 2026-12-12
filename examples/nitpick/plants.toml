@@ -1,0 +1,27 @@
+# Planted faults, for measuring recall. Each 'find' must occur exactly once in its file;
+# build replaces it with 'replace' in the copy the model reads, and writes the key to key.json.
+# Sealed Sat 2026-12-12, before any run on this corpus. The first three were also used on 12-02 to 12-07.
+
+[[plant]]
+file = "DOCUMENTATION/12_TERNARY_NONARY.md"
+find = "from −29524 to 29524. Five nonary"
+replace = "from −29523 to 29523. Five nonary"
+note = "a tryte's range is ±(3^10 − 1)/2 = ±29524"
+
+[[plant]]
+file = "DOCUMENTATION/12_TERNARY_NONARY.md"
+find = "−4 & −1 is −4"
+replace = "−4 & −1 is −1"
+note = "& on nit is the minimum"
+
+[[plant]]
+file = "DOCUMENTATION/10_MODULES.md"
+find = "The root's `failsafe` must name every error that can reach it."
+replace = "The root's `failsafe` must name every error that can reach it, or cover them with one `_` arm."
+note = "no catch-all arm in failsafe"
+
+[[plant]]
+file = "DOCUMENTATION/06_CONTROL.md"
+find = "`(3i32..5i32)` is an inclusive range: 3, 4 and 5. `(6i32...10i32)` is exclusive: 6 to 9, not 10."
+replace = "`(3i32..5i32)` is an exclusive range: 3 and 4. `(6i32...10i32)` is inclusive: 6 to 10."
+note = "LEXICAL_REFERENCE l.237-238: `..` inclusive, `...` exclusive"
