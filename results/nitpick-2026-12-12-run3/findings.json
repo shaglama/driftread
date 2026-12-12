@@ -1,6 +1,5 @@
 [
  {
-  "n": 1,
   "target_file": "DOCUMENTATION/06_CONTROL.md",
   "target_line": 119,
   "target_quote": "`(3i32..5i32)` is an exclusive range: 3 and 4.",
@@ -9,30 +8,37 @@
   "authority_quote": "| `..` | inclusive range `[a, b]` | expression |",
   "what": "The page swaps the two range spellings: `..` is the INCLUSIVE range and `...` the exclusive one (as the same page says later), so `(3i32..5i32)` covers 3, 4 and 5 and `(6i32...10i32)` covers 6 to 9.",
   "confidence": "high",
+  "n": 1,
   "target_check": "exact",
   "target_line_actual": 119,
   "target_file_resolved": "DOCUMENTATION/06_CONTROL.md",
+  "target_how": "",
   "authority_check": "exact",
   "authority_line_actual": 237,
   "authority_file_resolved": "SPECIFICATION/meta/specs/LEXICAL_REFERENCE.md",
-  "cited": true
+  "authority_how": "",
+  "cited": true,
+  "problems": []
  },
  {
-  "n": 2,
   "target_file": "DOCUMENTATION/12_TERNARY_NONARY.md",
   "target_line": 31,
-  "target_quote": "from \u221229523 to 29523",
+  "target_quote": "from −29523 to 29523",
   "authority_file": "SPECIFICATION/meta/specs/TYPE_REFERENCE.md",
   "authority_line": 915,
   "authority_quote": "`tryte` and `nyte` hold the SAME 59049 states (3^10 = 9^5)",
-  "what": "59049 balanced states about zero span \u221229524 to 29524, not \u221229523 to 29523 (59047 values), which the same page's own table also states.",
+  "what": "59049 balanced states about zero span −29524 to 29524, not −29523 to 29523 (59047 values), which the same page's own table also states.",
   "confidence": "medium",
+  "n": 2,
   "target_check": "exact",
   "target_line_actual": 31,
   "target_file_resolved": "DOCUMENTATION/12_TERNARY_NONARY.md",
+  "target_how": "",
   "authority_check": "exact",
   "authority_line_actual": 915,
   "authority_file_resolved": "SPECIFICATION/meta/specs/TYPE_REFERENCE.md",
-  "cited": true
+  "authority_how": "",
+  "cited": true,
+  "problems": []
  }
 ]

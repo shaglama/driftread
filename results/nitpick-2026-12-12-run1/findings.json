@@ -1,6 +1,5 @@
 [
  {
-  "n": 1,
   "target_file": "DOCUMENTATION/06_CONTROL.md",
   "target_line": 119,
   "target_quote": "`(3i32..5i32)` is an exclusive range: 3 and 4. `(6i32...10i32)` is inclusive: 6 to 10.",
@@ -9,16 +8,19 @@
   "authority_quote": "Inclusive range `[a, b]`",
   "what": "The two range spellings are reversed: `..` is inclusive and `...` is exclusive, so `(3i32..5i32)` covers 3, 4 and 5 while `(6i32...10i32)` covers 6 through 9.",
   "confidence": "high",
+  "n": 1,
   "target_check": "exact",
   "target_line_actual": 119,
   "target_file_resolved": "DOCUMENTATION/06_CONTROL.md",
+  "target_how": "",
   "authority_check": "exact",
   "authority_line_actual": 452,
   "authority_file_resolved": "SPECIFICATION/meta/specs/OP_REFERENCE.md",
-  "cited": true
+  "authority_how": "",
+  "cited": true,
+  "problems": []
  },
  {
-  "n": 2,
   "target_file": "DOCUMENTATION/10_MODULES.md",
   "target_line": 478,
   "target_quote": "or cover them with one `_` arm",
@@ -27,48 +29,60 @@
   "authority_quote": "arm is `(*)`, an identifier bound to an error constant, or a two-segment",
   "what": "`_` is not a wildcard arm: only `(*)` is the wildcard, and D-179 says `(*)` counts for nothing in the reach check, so one `_` arm cannot cover the reachable identities.",
   "confidence": "high",
+  "n": 2,
   "target_check": "exact",
   "target_line_actual": 478,
   "target_file_resolved": "DOCUMENTATION/10_MODULES.md",
+  "target_how": "",
   "authority_check": "exact",
   "authority_line_actual": 85,
   "authority_file_resolved": "SPECIFICATION/meta/specs/MODULE_REFERENCE.md",
-  "cited": true
+  "authority_how": "",
+  "cited": true,
+  "problems": []
  },
  {
-  "n": 3,
   "target_file": "DOCUMENTATION/12_TERNARY_NONARY.md",
   "target_line": 402,
-  "target_quote": "With two no's, AND keeps the firmer one: \u22124 & \u22121 is \u22121.",
+  "target_quote": "With two no's, AND keeps the firmer one: −4 & −1 is −1.",
   "authority_file": "SPECIFICATION/meta/specs/DECISIONS.md",
   "authority_line": 24245,
   "authority_quote": "`&` is three-valued AND (min), `|` is OR (max)",
-  "what": "`&` is the minimum, so `\u22124 & \u22121` is `\u22124`, the firmer no, not `\u22121`.",
+  "what": "`&` is the minimum, so `−4 & −1` is `−4`, the firmer no, not `−1`.",
   "confidence": "high",
+  "n": 3,
   "target_check": "exact",
   "target_line_actual": 402,
   "target_file_resolved": "DOCUMENTATION/12_TERNARY_NONARY.md",
-  "authority_check": "moved",
+  "target_how": "",
+  "authority_check": "far",
   "authority_line_actual": 15245,
   "authority_file_resolved": "SPECIFICATION/meta/specs/DECISIONS.md",
-  "cited": true
+  "authority_how": "",
+  "cited": false,
+  "problems": [
+   "authority quote far (it is at l.15245)"
+  ]
  },
  {
-  "n": 4,
   "target_file": "DOCUMENTATION/12_TERNARY_NONARY.md",
   "target_line": 31,
-  "target_quote": "Ten ternary digits hold 3^10 = 59049 values, from \u221229523 to 29523.",
+  "target_quote": "Ten ternary digits hold 3^10 = 59049 values, from −29523 to 29523.",
   "authority_file": "SPECIFICATION/meta/specs/TYPE_REFERENCE.md",
   "authority_line": 915,
   "authority_quote": "`tryte` and `nyte` hold the SAME 59049 states (3^10 = 9^5)",
-  "what": "59049 balanced values require the range \u221229524 through 29524, as the page's own table says; \u221229523 through 29523 holds only 59047 values.",
+  "what": "59049 balanced values require the range −29524 through 29524, as the page's own table says; −29523 through 29523 holds only 59047 values.",
   "confidence": "high",
+  "n": 4,
   "target_check": "exact",
   "target_line_actual": 31,
   "target_file_resolved": "DOCUMENTATION/12_TERNARY_NONARY.md",
+  "target_how": "",
   "authority_check": "exact",
   "authority_line_actual": 915,
   "authority_file_resolved": "SPECIFICATION/meta/specs/TYPE_REFERENCE.md",
-  "cited": true
+  "authority_how": "",
+  "cited": true,
+  "problems": []
  }
 ]

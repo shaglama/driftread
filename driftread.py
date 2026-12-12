@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """driftread: read a project's whole specification, implementation and docs in ONE request to a
 long-context model (SubQ Savant, 4M-token window), and list every place the docs contradict the spec.
-Each finding's quotes are then checked mechanically against the corpus, so a misquote or an invented
-line is flagged before a person spends time on it.
+Each finding's quotes are then checked mechanically against the corpus, so a misquote, an invented
+line or a citation thousands of lines off is flagged before a person spends time on it.
 
 Subcommands (python 3.11+, standard library only):
   build  CONFIG [--plants PLANTS] [--out DIR]   assemble DIR/corpus.md, DIR/manifest.json (and DIR/key.json)
@@ -11,20 +11,42 @@ Subcommands (python 3.11+, standard library only):
   score  DIR                                     with planted faults: which were found (reads DIR/key.json)
   merge  OUT DIR...                              union the checked findings of several runs on one corpus
 
-The API key is read from $SUBQ_API_KEY, or from the file named by $SUBQ_KEY_FILE. It is never printed.
+The API key is read from $SUBQ_API_KEY, or from the file named by $SUBQ_KEY_FILE. It is never printed
+or written to any file.
 """
-import argparse, fnmatch, hashlib, json, os, re, subprocess, sys, time, tomllib, urllib.error, urllib.request
+import argparse, bisect, difflib, fnmatch, hashlib, json, os, re, subprocess, sys, time, tomllib, unicodedata
+import urllib.error, urllib.request
 
 API = os.environ.get('SUBQ_API_URL', 'https://api.subq.ai/v1/chat/completions')
 MODEL = os.environ.get('SUBQ_MODEL', 'subq-savant-1.4')
-BYTES_PER_TOKEN = 3.16   # measured: 10,584,627 bytes counted as 3,352,281 Savant tokens (12-07)
+BYTES_PER_TOKEN = 3.15   # measured: the example corpus, 11,386,000 bytes = 3,619,049 Savant tokens (12-12)
 ROLES = ('authority', 'reference', 'target')
+NEAR = 50                # a quote found within this many lines of the cited line counts as cited
+MIN_QUOTE = 12           # a quote shorter than this (after normalising) proves nothing
+
+
+def die(msg):
+    sys.exit(f'driftread: {msg}')
+
+
+def _read(path):
+    with open(path, encoding='utf-8', newline='') as f:
+        return f.read()
+
+
+def _write(path, text):
+    with open(path, 'w', encoding='utf-8', newline='') as f:
+        f.write(text)
+
+
+def _write_json(path, obj):
+    _write(path, json.dumps(obj, indent=1, ensure_ascii=False) + '\n')
 
 
 # ---------------------------------------------------------------- build
 
 def _files_from_git(repo, commit, paths, include):
-    g = ['git', '-C', os.path.expanduser(repo), '--no-optional-locks']
+    g = ['git', '-C', repo, '--no-optional-locks']
     full = subprocess.run(g + ['rev-parse', commit], capture_output=True, text=True, check=True).stdout.strip()
     names = subprocess.run(g + ['ls-tree', '-r', '--name-only', full, '--'] + paths,
                            capture_output=True, text=True, check=True).stdout.split('\n')
@@ -32,13 +54,11 @@ def _files_from_git(repo, commit, paths, include):
     for name in sorted(n for n in names if n):
         if include and not any(fnmatch.fnmatch(name, p) for p in include):
             continue
-        blob = subprocess.run(g + ['show', f'{full}:{name}'], capture_output=True, check=True).stdout
-        out.append((name, blob))
+        out.append((name, subprocess.run(g + ['show', f'{full}:{name}'], capture_output=True, check=True).stdout))
     return full, out
 
 
-def _files_from_dir(root, paths, include):
-    root = os.path.expanduser(root)
+def _files_from_dir(root, paths, include, exclude):
     out = []
     for p in paths or ['.']:
         base = os.path.join(root, p)
@@ -47,32 +67,62 @@ def _files_from_dir(root, paths, include):
         else:
             cands = []
             for d, dirs, files in os.walk(base):
-                dirs[:] = sorted(x for x in dirs if not x.startswith('.'))
+                dirs[:] = sorted(x for x in dirs if not x.startswith('.')
+                                 and os.path.abspath(os.path.join(d, x)) not in exclude)
                 cands += [os.path.join(d, f) for f in files]
         for f in sorted(cands):
             name = os.path.relpath(f, root)
+            if os.path.abspath(f) in exclude or os.path.basename(f) in ('key.json', 'corpus.md'):
+                continue   # never let an answer key or an earlier corpus into the prompt
             if include and not any(fnmatch.fnmatch(name, pat) for pat in include):
                 continue
-            out.append((name, open(f, 'rb').read()))
+            with open(f, 'rb') as fh:
+                out.append((name, fh.read()))
     return None, out
 
 
+def _apply_plants(text, fid, plants, key):
+    """Plant every fault aimed at this file. Positions come from the ORIGINAL text; the plants are applied
+    from the bottom up, and each key line is computed in the planted text, so it is the line the model sees."""
+    spots = []
+    for i, p in enumerate(plants):
+        if p['file'] != fid:
+            continue
+        if text.count(p['find']) != 1:
+            die(f"plant {i}: 'find' must occur exactly once in {fid} (found {text.count(p['find'])})")
+        spots.append((text.index(p['find']), i, p))
+    spots.sort()
+    for a, b in zip(spots, spots[1:]):
+        if a[0] + len(a[2]['find']) > b[0]:
+            die(f"plants {a[1]} and {b[1]} overlap in {fid}")
+    new = text
+    for pos, i, p in reversed(spots):
+        new = new[:pos] + p['replace'] + new[pos + len(p['find']):]
+    shift = 0
+    for pos, i, p in spots:
+        key.append({'file': fid, 'line': new[:pos + shift].count('\n') + 1, 'planted': p['replace'],
+                    'true': p['find'], 'note': p.get('note', '')})
+        shift += len(p['replace']) - len(p['find'])
+    return new, {i for _, i, _ in spots}
+
+
 def build(args):
-    cfg = tomllib.load(open(args.config, 'rb'))
-    plants = tomllib.load(open(args.plants, 'rb')).get('plant', []) if args.plants else []
+    cfg = tomllib.loads(_read(args.config))
+    plants = tomllib.loads(_read(args.plants)).get('plant', []) if args.plants else []
     out_dir = args.out or os.path.splitext(args.config)[0] + '-run'
     os.makedirs(out_dir, exist_ok=True)
-    sections, manifest, key = [], {'title': cfg.get('title', ''), 'sections': []}, []
-    used = set()
+    exclude = {os.path.abspath(out_dir)} | ({os.path.abspath(args.plants)} if args.plants else set())
+    here = os.path.dirname(os.path.abspath(args.config))   # a relative path is relative to the config file
+    sections, manifest, key, used = [], {'title': cfg.get('title', ''), 'sections': []}, [], set()
     for sec in cfg['section']:
-        role = sec['role']
-        assert role in ROLES, f"role must be one of {ROLES}: {role}"
-        here = os.path.dirname(os.path.abspath(args.config))   # a relative path is relative to the config file
+        role = sec.get('role')
+        if role not in ROLES:
+            die(f"section {sec.get('name')}: role must be one of {ROLES}")
         src = os.path.join(here, os.path.expanduser(sec.get('git') or sec['dir']))
         if 'git' in sec:
             commit, files = _files_from_git(src, sec['commit'], sec.get('paths', []), sec.get('include', []))
         else:
-            commit, files = _files_from_dir(src, sec.get('paths', []), sec.get('include', []))
+            commit, files = _files_from_dir(src, sec.get('paths', []), sec.get('include', []), exclude)
         body, mfiles, skipped = [], [], 0
         for name, blob in files:
             try:
@@ -80,16 +130,13 @@ def build(args):
             except UnicodeDecodeError:
                 skipped += 1
                 continue
+            text = text.replace('\r\n', '\n').replace('\r', '\n')
             fid = f"{sec['name']}/{name}"
-            for i, p in enumerate(plants):
-                if p['file'] == fid:
-                    assert role == 'target', f'plant {i} is not in a target section: {fid}'
-                    assert text.count(p['find']) == 1, f"plant {i}: 'find' must occur exactly once in {fid}"
-                    line = text[:text.index(p['find'])].count('\n') + 1
-                    text = text.replace(p['find'], p['replace'])
-                    key.append({'file': fid, 'line': line, 'planted': p['replace'], 'true': p['find'],
-                                'note': p.get('note', '')})
-                    used.add(i)
+            if any(p['file'] == fid for p in plants):
+                if role != 'target':
+                    die(f'a plant aims at {fid}, which is not in a target section')
+                text, hit = _apply_plants(text, fid, plants, key)
+                used |= hit
             lines = text.split('\n')
             if lines and lines[-1] == '':
                 lines.pop()
@@ -100,10 +147,11 @@ def build(args):
                                      'source': sec.get('url') or sec.get('git') or sec.get('dir'),
                                      'commit': commit, 'files': mfiles, 'skipped_binary': skipped})
     missing = sorted(set(range(len(plants))) - used)
-    assert not missing, f'plants whose file is not in the corpus: {missing}'
+    if missing:
+        die(f'plants whose file is not in the corpus: {missing}')
 
-    def lst(role):
-        return [s for s, _ in sections if s['role'] == role]
+    def names(role):
+        return ', '.join(s['name'] for s, _ in sections if s['role'] == role)
     pre = [cfg.get('intro', '').strip(), '',
            'Below are sets of files. Every line is prefixed with its line number. The sets are:']
     for s, _ in sections:
@@ -112,10 +160,10 @@ def build(args):
                 'target': 'UNDER REVIEW'}[s['role']]
         pre.append(f"- {s['name']} ({what}): {s.get('describe', '').strip()}")
     task = cfg.get('task') or (
-        f"TASK: find every claim in the UNDER REVIEW set ({', '.join(x['name'] for x in lst('target'))}) that an "
-        f"AUTHORITY set ({', '.join(x['name'] for x in lst('authority'))}) contradicts, or that states as fact "
-        "something the AUTHORITY does not support. Ignore style, tone and omissions; report only claims that are "
-        "wrong or unsupported. If a claim depends on behaviour the AUTHORITY doesn't settle, don't report it.")
+        f"TASK: find every claim in the UNDER REVIEW set ({names('target')}) that an AUTHORITY set "
+        f"({names('authority')}) contradicts, or that states as fact something the AUTHORITY does not support. "
+        "Ignore style, tone and omissions; report only claims that are wrong or unsupported. If a claim depends "
+        "on behaviour the AUTHORITY doesn't settle, don't report it.")
     fmt = ("ANSWER FORMAT: reply with one JSON array and nothing else, most serious finding first, at most "
            f"{cfg.get('max_findings', 30)} findings. Each element is an object with these keys:\n"
            '  "target_file", "target_line" (integer), "target_quote" (the exact words, copied from that line),\n'
@@ -124,22 +172,20 @@ def build(args):
            "File names are exactly as in the ===== FILE: ... ===== headers. Quote exactly, without the line-number "
            "prefix; a finding without both quotes doesn't count. If you find nothing, reply [].")
     head = '\n'.join(pre) + '\n\n' + task + '\n\n' + fmt + '\n\n'
-    parts = [head]
-    for s, body in sections:
-        parts.append(f"##### {s['name']} #####\n\n" + ''.join(body))
-    parts.append('##### END #####\n\n' + task + '\n\n' + fmt + '\n')
-    corpus = ''.join(parts)
-    open(os.path.join(out_dir, 'corpus.md'), 'w').write(corpus)
+    corpus = head + ''.join(f"##### {s['name']} #####\n\n" + ''.join(body) for s, body in sections) \
+        + '##### END #####\n\n' + task + '\n\n' + fmt + '\n'
+    _write(os.path.join(out_dir, 'corpus.md'), corpus)
     manifest['corpus_bytes'] = len(corpus.encode())
     manifest['corpus_sha256'] = hashlib.sha256(corpus.encode()).hexdigest()
     manifest['est_tokens'] = round(manifest['corpus_bytes'] / BYTES_PER_TOKEN)
     manifest['plants'] = len(key)
-    json.dump(manifest, open(os.path.join(out_dir, 'manifest.json'), 'w'), indent=1)
+    _write_json(os.path.join(out_dir, 'manifest.json'), manifest)
     if key:
-        json.dump(key, open(os.path.join(out_dir, 'key.json'), 'w'), indent=1)
+        _write_json(os.path.join(out_dir, 'key.json'), key)
     nfiles = sum(len(s['files']) for s in manifest['sections'])
     print(f"{out_dir}: {nfiles} files, {manifest['corpus_bytes']:,} bytes, about {manifest['est_tokens']:,} tokens"
-          + (f", {len(key)} planted faults (key in key.json; don't show it to the model)" if key else ''))
+          + (f", {len(key)} PLANTED faults (key in key.json, never sent; this corpus is for measuring, "
+             "not for a real review)" if key else ''))
 
 
 # ---------------------------------------------------------------- run
@@ -149,35 +195,46 @@ def _key():
         return os.environ['SUBQ_API_KEY'].strip()
     f = os.environ.get('SUBQ_KEY_FILE')
     if f:
-        return open(os.path.expanduser(f)).read().strip()
-    sys.exit('set SUBQ_API_KEY, or SUBQ_KEY_FILE to a file holding the key')
+        return _read(os.path.expanduser(f)).strip()
+    die('set SUBQ_API_KEY, or SUBQ_KEY_FILE to a file holding the key')
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):   # never carry the Authorization header to another location
+        return None
 
 
 def run(args):
+    if not API.startswith('https://'):
+        die(f'SUBQ_API_URL must be https: {API}')
     key = _key()
-    prompt = open(os.path.join(args.dir, 'corpus.md')).read()
+    prompt = _read(os.path.join(args.dir, 'corpus.md'))
     out = os.path.join(args.dir, 'out')
     os.makedirs(out, exist_ok=True)
-    req_body = {'model': MODEL, 'messages': [{'role': 'user', 'content': prompt}], 'stream': True,
-                'stream_options': {'include_usage': True}, 'reasoning_effort': args.effort}
+    body = {'model': MODEL, 'messages': [{'role': 'user', 'content': prompt}], 'stream': True,
+            'stream_options': {'include_usage': True}, 'reasoning_effort': args.effort}
     if args.max_tokens:   # SubQ's advice: leave it out, or set it high, so reasoning can't use up the answer's room
-        req_body['max_tokens'] = args.max_tokens
-    req = urllib.request.Request(API, data=json.dumps(req_body).encode(),
+        body['max_tokens'] = args.max_tokens
+    req = urllib.request.Request(API, data=json.dumps(body).encode(),
                                  headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
+    opener = urllib.request.build_opener(_NoRedirect)
     t0 = time.time()
-    text, usage, finish, model, done, events, reasoning_chars = [], None, None, None, False, 0, 0
+    text, usage, finish, model, done, events, reasoning_chars, error = [], None, None, None, False, 0, 0, None
     try:
-        with urllib.request.urlopen(req, timeout=900) as r:   # per read; the answer comes in one burst at the end
+        with opener.open(req, timeout=900) as r:   # per read; the answer comes in one burst at the end
             for raw in r:
-                line = raw.decode(errors='replace').strip()
+                line = raw.decode('utf-8', errors='replace').strip()
                 if not line.startswith('data:'):
                     continue
                 data = line[5:].strip()
                 if data == '[DONE]':
                     done = True
                     break
+                try:
+                    ev = json.loads(data)
+                except json.JSONDecodeError:
+                    continue
                 events += 1
-                ev = json.loads(data)
                 model = ev.get('model') or model
                 usage = ev.get('usage') or usage
                 for ch in ev.get('choices') or []:
@@ -187,140 +244,239 @@ def run(args):
                         text.append(d['content'])
                     finish = ch.get('finish_reason') or finish
     except urllib.error.HTTPError as e:
-        msg = e.read().decode(errors='replace')[:2000].replace(key, '<key>')
-        json.dump({'error': e.code, 'body': msg, 'seconds': round(time.time() - t0, 1)},
-                  open(os.path.join(out, 'meta.json'), 'w'), indent=1)
-        sys.exit(f'HTTP {e.code}: {msg[:400]}')
+        error = f"HTTP {e.code}: {e.read().decode(errors='replace')[:2000].replace(key, '<key>')}"
+    except Exception as e:   # a reset or timeout mid-stream: keep what arrived
+        error = f'{type(e).__name__}: {str(e).replace(key, "<key>")[:500]}'
     answer = ''.join(text)
-    open(os.path.join(out, 'answer.md'), 'w').write(answer)
-    meta = {'model': model, 'effort': args.effort, 'max_tokens': args.max_tokens, 'usage': usage,
+    _write(os.path.join(out, 'answer.md'), answer)
+    meta = {'model': model or MODEL, 'effort': args.effort, 'max_tokens': args.max_tokens, 'usage': usage,
             'seconds': round(time.time() - t0, 1), 'finish_reason': finish, 'done_seen': done, 'events': events,
-            'reasoning_chars': reasoning_chars, 'corpus_sha256': hashlib.sha256(prompt.encode()).hexdigest()}
-    json.dump(meta, open(os.path.join(out, 'meta.json'), 'w'), indent=1)
+            'reasoning_chars': reasoning_chars, 'corpus_sha256': hashlib.sha256(prompt.encode()).hexdigest(),
+            'error': error}
+    _write_json(os.path.join(out, 'meta.json'), meta)
     u = usage or {}
-    print(f"{model}: {meta['seconds']} s, finish {finish}, [DONE] {'seen' if done else 'MISSING'}, "
-          f"prompt {u.get('prompt_tokens')}, output {u.get('completion_tokens')}")
+    print(f"{meta['model']}: {meta['seconds']} s, finish {finish}, [DONE] {'seen' if done else 'MISSING'}, "
+          f"prompt {u.get('prompt_tokens')}, output {u.get('completion_tokens')}" + (f'; {error}' if error else ''))
     if finish == 'length' and not answer.strip():
         print('no answer: the reasoning used all the output room. Re-run without --max-tokens, or higher.')
+    if error:
+        sys.exit(1)
 
 
 # ---------------------------------------------------------------- check
 
-def _norm(s):
+_DASHES = dict.fromkeys(map(ord, '‐‑‒–—―−'), '-')
+
+
+def _norm(s, loose=False):
+    s = unicodedata.normalize('NFKC', s or '').translate(_DASHES)
     s = s.replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"')
+    s = s.replace('…', '...')
+    if loose:
+        s = re.sub(r'[`*_]', '', s)
     return re.sub(r'\s+', ' ', s).strip()
 
 
-def _load_files(dir_):
+class _File:
+    """One corpus file, normalised once, searchable across line breaks."""
+    def __init__(self, lines):
+        self.lines = lines
+        self.text, self.starts = {}, {}
+        for loose in (False, True):
+            parts, starts, pos = [], [], 0
+            for l in lines:
+                n = _norm(l, loose)
+                starts.append(pos)
+                parts.append(n)
+                pos += len(n) + 1
+            self.text[loose], self.starts[loose] = ' '.join(parts), starts
+
+    def find(self, quote, loose):
+        q = _norm(quote, loose)
+        hits, i = [], self.text[loose].find(q) if q else -1
+        while i >= 0 and len(hits) < 1000:
+            hits.append(bisect.bisect_right(self.starts[loose], i))   # 1-based line of the match's start
+            i = self.text[loose].find(q, i + 1)
+        return hits
+
+
+def _load(dir_):
     files, cur = {}, None
-    for line in open(os.path.join(dir_, 'corpus.md')):
-        m = re.match(r'===== FILE: (.*) =====$', line.rstrip('\n'))
-        if m:
-            cur = files.setdefault(m.group(1), [])
-            continue
-        if line.startswith('##### '):
-            cur = None
-            continue
-        if cur is not None:
-            m = re.match(r'(\d+): (.*)$', line.rstrip('\n'))
-            if m and int(m.group(1)) == len(cur) + 1:
-                cur.append(m.group(2))
-    return files
+    with open(os.path.join(dir_, 'corpus.md'), encoding='utf-8', newline='') as f:
+        for line in f:
+            line = line.rstrip('\n')
+            m = re.match(r'===== FILE: (.*) =====$', line)
+            if m:
+                cur = files.setdefault(m.group(1), [])
+                continue
+            if line.startswith('##### '):
+                cur = None
+                continue
+            if cur is not None:
+                m = re.match(r'(\d+): (.*)$', line, re.S)
+                if m and int(m.group(1)) == len(cur) + 1:
+                    cur.append(m.group(2))
+    return {k: _File(v) for k, v in files.items()}
 
 
-def _resolve(files, name):
+def _as_int(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _candidates(files, name):
+    name = (name or '').strip().strip('/')
+    if not name:
+        return []
     if name in files:
-        return name
-    hits = [f for f in files if f.endswith('/' + name) or f.endswith(name)]
-    return hits[0] if len(hits) == 1 else None
+        return [name]
+    want = [c.lower() for c in name.split('/')]
+    out = []
+    for f in files:
+        have = [c.lower() for c in f.split('/')]
+        if have[-len(want):] == want:
+            out.append(f)
+        elif len(want) == 1 and '.' not in want[0] and os.path.splitext(have[-1])[0] == want[0]:
+            out.append(f)   # "DECISIONS" for DECISIONS.md
+        elif len(want) > 1 and have[0] == want[0] and have[-1] == want[-1]:
+            out.append(f)   # "SPECIFICATION/DECISIONS.md" for SPECIFICATION/meta/specs/DECISIONS.md
+    return out
 
 
-def _locate(files, fname, line, quote, window=3):
-    """(status, actual line, resolved file): status is 'exact' (within `window` lines of the cited line),
-    'moved' (elsewhere in that file), 'not found', or 'no such file'. One-line matches are preferred to
-    matches spanning two or three lines, and the match nearest the cited line wins."""
-    f = _resolve(files, fname or '')
-    if f is None:
-        return 'no such file', None, fname
-    q = _norm(quote or '')
-    if not q:
-        return 'not found', None, f
-    lines = files[f]
-    for span in (1, 2, 3):
-        hits = [st + 1 for st in range(len(lines)) if q in _norm(' '.join(lines[st:st + span]))]
+def _locate(files, fname, line, quote):
+    """-> dict(status, line, file, how). status: exact (within 3 lines of the cited line), near (within NEAR),
+    far (in the file, further off), not found, too short, no such file, ambiguous file. how: 'loose' (matched only
+    with backticks and emphasis ignored) and/or 'file by quote' (the name didn't resolve; the quote did, uniquely)."""
+    q = re.sub(r'^\s*\d+:\s', '', quote or '')
+    if len(_norm(q)) < MIN_QUOTE:
+        return {'status': 'too short', 'line': None, 'file': fname, 'how': ''}
+    cands, how = _candidates(files, fname), ''
+    if len(cands) != 1:
+        pool = cands or list(files)
+        hits = [f for f in pool if files[f].find(q, False) or files[f].find(q, True)]
+        if len(hits) != 1:
+            return {'status': 'ambiguous file' if cands else 'no such file', 'line': None, 'file': fname, 'how': ''}
+        cands, how = hits, 'file by quote'
+    f = cands[0]
+    for loose in (False, True):
+        hits = files[f].find(q, loose)
         if hits:
-            near = min(hits, key=lambda h: abs(h - line) if isinstance(line, int) else 0)
-            ok = isinstance(line, int) and abs(near - line) <= window
-            return ('exact' if ok else 'moved'), near, f
-    return 'not found', None, f
+            best = min(hits, key=lambda h: abs(h - line)) if line is not None else hits[0]
+            off = abs(best - line) if line is not None else None
+            status = 'exact' if off is not None and off <= 3 else 'near' if off is not None and off <= NEAR else 'far'
+            return {'status': status, 'line': best, 'file': f,
+                    'how': ', '.join(x for x in (how, 'loose' if loose else '') if x)}
+    return {'status': 'not found', 'line': None, 'file': f, 'how': how}
 
 
 def _parse(answer):
     a = answer.strip()
-    a = re.sub(r'^```(?:json)?\s*|\s*```$', '', a)
-    i, j = a.find('['), a.rfind(']')
-    if i < 0 or j < i:
-        raise ValueError('no JSON array in the answer')
-    return json.loads(a[i:j + 1])
+    dec = json.JSONDecoder()
+    for m in re.finditer(r'\[', a):
+        try:
+            obj, _ = dec.raw_decode(a, m.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, list):
+            return obj
+    raise ValueError('no JSON array in the answer')
 
 
 def check(args):
-    files = _load_files(args.dir)
-    answer = open(os.path.join(args.dir, 'out', 'answer.md')).read()
+    files = _load(args.dir)
+    man = json.loads(_read(os.path.join(args.dir, 'manifest.json')))
+    roles = {s['name']: s['role'] for s in man['sections']}
+    meta = json.loads(_read(os.path.join(args.dir, 'out', 'meta.json')))
+    if meta.get('corpus_sha256') and meta['corpus_sha256'] != man['corpus_sha256']:
+        die('out/meta.json was made from a different corpus than manifest.json describes')
     try:
-        found = _parse(answer)
-    except (ValueError, json.JSONDecodeError) as e:
-        sys.exit(f'could not read the answer as JSON ({e}); see out/answer.md')
+        found = _parse(_read(os.path.join(args.dir, 'out', 'answer.md')))
+    except ValueError as e:
+        die(f'could not read the answer as JSON ({e}); see out/answer.md')
     rows = []
     for n, f in enumerate(found, 1):
-        t = _locate(files, f.get('target_file'), f.get('target_line'), f.get('target_quote'))
-        a = _locate(files, f.get('authority_file'), f.get('authority_line'), f.get('authority_quote'))
-        rows.append({'n': n, **f, 'target_check': t[0], 'target_line_actual': t[1], 'target_file_resolved': t[2],
-                     'authority_check': a[0], 'authority_line_actual': a[1], 'authority_file_resolved': a[2],
-                     'cited': t[0] in ('exact', 'moved') and a[0] in ('exact', 'moved')})
-    json.dump(rows, open(os.path.join(args.dir, 'findings.json'), 'w'), indent=1)
-    meta = json.load(open(os.path.join(args.dir, 'out', 'meta.json')))
-    man = json.load(open(os.path.join(args.dir, 'manifest.json')))
+        if not isinstance(f, dict):
+            rows.append({'n': n, 'raw': f, 'cited': False, 'problem': 'not an object'})
+            continue
+        tl, al = _as_int(f.get('target_line')), _as_int(f.get('authority_line'))
+        t = _locate(files, f.get('target_file'), tl, f.get('target_quote'))
+        a = _locate(files, f.get('authority_file'), al, f.get('authority_quote'))
+        problems = []
+        for side, loc, want in (('target', t, 'target'), ('authority', a, 'authority')):
+            if loc['status'] not in ('exact', 'near'):
+                problems.append(f"{side} quote {loc['status']}"
+                                + (f" (it is at l.{loc['line']})" if loc['status'] == 'far' else ''))
+            sec = (loc['file'] or '').split('/', 1)[0]
+            if loc['status'] in ('exact', 'near', 'far') and roles.get(sec) != want:
+                problems.append(f"{side} is in {sec}, a {roles.get(sec)} section")
+        rows.append({**f, 'n': n, 'target_line': tl, 'authority_line': al,
+                     'target_check': t['status'], 'target_line_actual': t['line'], 'target_file_resolved': t['file'],
+                     'target_how': t['how'], 'authority_check': a['status'], 'authority_line_actual': a['line'],
+                     'authority_file_resolved': a['file'], 'authority_how': a['how'],
+                     'cited': not problems, 'problems': problems})
+    _write_json(os.path.join(args.dir, 'findings.json'), rows)
     u = meta.get('usage') or {}
     ok = sum(r['cited'] for r in rows)
-    rep = [f"# driftread report: {man.get('title', '')}", '',
-           f"Corpus: {sum(len(s['files']) for s in man['sections'])} files, {man['corpus_bytes']:,} bytes; "
-           f"model {meta.get('model')}, effort {meta.get('effort', 'low')}: {u.get('prompt_tokens')} prompt tokens, "
-           f"{u.get('completion_tokens')} output tokens, {meta.get('seconds')} s.", '',
-           *[f"- {s['name']} ({s['role']}): {s['source']}" + (f" @ {s['commit'][:12]}" if s['commit'] else '')
-             + f", {len(s['files'])} files" for s in man['sections']], '',
-           f"**{len(rows)} findings; {ok} with both quotes found in the corpus, {len(rows) - ok} not.** "
-           "A finding whose quotes check out is cited correctly, not proven: each still needs a person, or a test, "
-           "to decide whether the docs or the spec is wrong.", '']
+    rep = [f"# driftread report: {man.get('title', '')}", '']
+    if man.get('plants'):
+        rep += [f"**This corpus has {man['plants']} PLANTED faults: it measures recall; it is not a real review.**", '']
+    rep += [f"Corpus: {sum(len(s['files']) for s in man['sections'])} files, {man['corpus_bytes']:,} bytes; "
+            f"model {meta.get('model')}, effort {meta.get('effort', 'not recorded')}: {u.get('prompt_tokens')} "
+            f"prompt tokens, {u.get('completion_tokens')} output tokens, {meta.get('seconds')} s.", '',
+            *[f"- {s['name']} ({s['role']}): {s['source']}" + (f" @ {s['commit'][:12]}" if s['commit'] else '')
+              + f", {len(s['files'])} files" for s in man['sections']], '',
+            f"**{len(rows)} findings: {ok} cited (both quotes found within {NEAR} lines of the cited lines, each in "
+            f"the right kind of section), {len(rows) - ok} not.** Cited means the quotes are real and where the model "
+            "said; it doesn't mean the finding is right. Each still needs a person, or a test, to decide.", '']
     for r in rows:
-        mark = 'cited' if r['cited'] else 'CHECK FAILED'
-        rep += [f"## {r['n']}. [{mark}] {r.get('target_file')} l.{r.get('target_line')} ({r.get('confidence')})", '',
-                f"{r.get('what', '')}", '',
-                f"- under review: \"{r.get('target_quote')}\": {r['target_check']}"
-                + (f" (at l.{r['target_line_actual']})" if r['target_check'] == 'moved' else ''),
-                f"- authority, {r.get('authority_file')} l.{r.get('authority_line')}: \"{r.get('authority_quote')}\": "
-                f"{r['authority_check']}" + (f" (at l.{r['authority_line_actual']})" if r['authority_check'] == 'moved' else ''),
-                '']
-    open(os.path.join(args.dir, 'report.md'), 'w').write('\n'.join(rep))
-    print(f'{len(rows)} findings, {ok} cited correctly; report.md written')
+        if 'problem' in r:
+            rep += [f"## {r['n']}. [NOT CHECKED] {r['problem']}: {json.dumps(r['raw'], ensure_ascii=False)[:300]}", '']
+            continue
+        mark = 'cited' if r['cited'] else 'CHECK FAILED: ' + '; '.join(r['problems'])
+        rep += [f"## {r['n']}. [{mark}] {r.get('target_file')} l.{r['target_line']} ({r.get('confidence')})", '',
+                f"{r.get('what', '')}", '']
+        for side in ('target', 'authority'):
+            st, act, fr = r[f'{side}_check'], r[f'{side}_line_actual'], r[f'{side}_file_resolved']
+            label = 'under review' if side == 'target' else 'authority'
+            moved = act and (act != r[side + '_line'] or fr != r.get(side + '_file'))
+            rep.append(f"- {label}, {r.get(side + '_file')} l.{r[side + '_line']}: \"{r.get(side + '_quote')}\": {st}"
+                       + (f" (found at {fr} l.{act})" if moved else '')
+                       + (f" [{r[side + '_how']}]" if r[side + '_how'] else ''))
+            if act and fr in files:
+                rep.append(f"  - corpus l.{act}: `{files[fr].lines[act - 1][:300]}`")
+        rep.append('')
+    _write(os.path.join(args.dir, 'report.md'), '\n'.join(rep))
+    print(f'{len(rows)} findings, {ok} cited; report.md written'
+          + (f' (a corpus with {man["plants"]} PLANTED faults)' if man.get('plants') else ''))
 
 
 # ---------------------------------------------------------------- score
 
+def _overlaps(quote, planted):
+    a, b = _norm(quote, True), _norm(planted, True)
+    m = difflib.SequenceMatcher(None, a, b, autojunk=False).find_longest_match(0, len(a), 0, len(b))
+    return m.size >= min(len(b), 10)
+
+
 def score(args):
-    key = json.load(open(os.path.join(args.dir, 'key.json')))
-    rows = json.load(open(os.path.join(args.dir, 'findings.json')))
-    hit_rows, nfound = set(), 0
+    """A plant is found when a finding's under-review quote is located within 2 lines of the plant AND
+    overlaps the planted text. A finding counts for one plant at most."""
+    key = json.loads(_read(os.path.join(args.dir, 'key.json')))
+    rows = [r for r in json.loads(_read(os.path.join(args.dir, 'findings.json'))) if 'problem' not in r]
+    used, nfound = set(), 0
     print(f'{len(key)} planted faults:')
     for k in key:
-        hits = [r for r in rows if r['target_file_resolved'] == k['file'] and (
-            (r['target_line_actual'] and abs(r['target_line_actual'] - k['line']) <= 2)
-            or (isinstance(r.get('target_line'), int) and abs(r['target_line'] - k['line']) <= 2))]
-        hit_rows |= {r['n'] for r in hits}
-        nfound += bool(hits)
+        hits = [r for r in rows if r['n'] not in used and r['target_file_resolved'] == k['file']
+                and r['target_line_actual'] and abs(r['target_line_actual'] - k['line']) <= 2
+                and _overlaps(r.get('target_quote'), k['planted'])]
+        if hits:
+            nfound += 1
+            used.add(hits[0]['n'])
         print(f"  {'FOUND' if hits else 'missed'}  {k['file']} l.{k['line']}"
-              + (f"  (finding {', '.join(str(r['n']) for r in hits)})" if hits else ''))
-    others = [r for r in rows if r['n'] not in hit_rows]
+              + (f"  (finding {hits[0]['n']}{'' if hits[0]['cited'] else ', but its check failed'})" if hits else ''))
+    others = [r for r in rows if r['n'] not in used]
     print(f'found {nfound} of {len(key)} planted; other findings: {len(others)} '
           '(each needs checking: real drift, or a false claim)')
 
@@ -328,41 +484,59 @@ def score(args):
 # ---------------------------------------------------------------- merge
 
 def merge(args):
-    """Union the checked findings of several runs on the same corpus. Runs vary (the reasoning length differs
-    run to run), so two or three cheap runs find more than one. A finding seen in more runs is listed first."""
-    shas = {json.load(open(os.path.join(d, 'manifest.json')))['corpus_sha256'] for d in args.dirs}
-    assert len(shas) == 1, 'merge runs on the same corpus only (corpus_sha256 differs)'
+    """Union the checked findings of several runs on the same corpus; a finding seen in more runs comes first.
+    Two findings join only if they come from different runs, name the same file and sit within 2 lines."""
+    shas = set()
+    for d in args.dirs:
+        man = json.loads(_read(os.path.join(d, 'manifest.json')))
+        shas.add(man['corpus_sha256'])
+        m = os.path.join(d, 'out', 'meta.json')
+        if os.path.exists(m) and json.loads(_read(m)).get('corpus_sha256') not in (None, man['corpus_sha256']):
+            die(f'{d}: its answer was made from a different corpus than its manifest describes')
+    if len(shas) != 1:
+        die('merge runs on the same corpus only (corpus_sha256 differs)')
     os.makedirs(args.out, exist_ok=True)
     groups = []
     for d in args.dirs:
-        for r in json.load(open(os.path.join(d, 'findings.json'))):
+        for r in json.loads(_read(os.path.join(d, 'findings.json'))):
+            if 'problem' in r:
+                continue
             line = r['target_line_actual'] or r.get('target_line')
             for g in groups:
-                gl = g['target_line_actual'] or g.get('target_line')
-                if g['target_file_resolved'] == r['target_file_resolved'] and isinstance(line, int) \
-                        and isinstance(gl, int) and abs(line - gl) <= 2:
+                if d in g['runs']:
+                    continue
+                gl = g['members'][0]['target_line_actual'] or g['members'][0].get('target_line')
+                if g['file'] == r['target_file_resolved'] and line and gl and abs(line - gl) <= 2:
                     g['runs'].append(d)
+                    g['members'].append(r)
                     break
             else:
-                groups.append({**r, 'runs': [d]})
-    groups.sort(key=lambda g: (-len(g['runs']), not g['cited']))
+                groups.append({'file': r['target_file_resolved'], 'runs': [d], 'members': [r]})
+    for g in groups:
+        g['cited_in'] = sum(m['cited'] for m in g['members'])
+    groups.sort(key=lambda g: (-len(g['runs']), -g['cited_in']))
+    flat = []
     for n, g in enumerate(groups, 1):
-        g['n'] = n
-    json.dump(groups, open(os.path.join(args.out, 'findings.json'), 'w'), indent=1)
+        best = next((m for m in g['members'] if m['cited']), g['members'][0])
+        flat.append({**best, 'n': n, 'file': g['file'], 'runs': [os.path.basename(os.path.normpath(d)) for d in g['runs']],
+                     'cited_in': g['cited_in'], 'cited': g['cited_in'] > 0, 'members': g['members']})
+    _write_json(os.path.join(args.out, 'findings.json'), flat)
     key = os.path.join(args.dirs[0], 'key.json')
     if os.path.exists(key):
-        open(os.path.join(args.out, 'key.json'), 'w').write(open(key).read())
+        _write(os.path.join(args.out, 'key.json'), _read(key))
     rep = [f'# driftread: {len(args.dirs)} runs merged', '',
-           f'{len(groups)} distinct findings; {sum(g["cited"] for g in groups)} cited correctly.', '']
-    for g in groups:
-        rep += [f"## {g['n']}. [{'cited' if g['cited'] else 'CHECK FAILED'}] {g['target_file_resolved']} "
-                f"l.{g['target_line_actual'] or g.get('target_line')}: in {len(g['runs'])} of {len(args.dirs)} runs",
-                '', g.get('what', ''), '',
-                f"- under review: \"{g.get('target_quote')}\"",
-                f"- authority, {g['authority_file_resolved']} l.{g['authority_line_actual'] or g.get('authority_line')}: "
-                f"\"{g.get('authority_quote')}\"", '']
-    open(os.path.join(args.out, 'report.md'), 'w').write('\n'.join(rep))
-    print(f'{len(groups)} distinct findings from {len(args.dirs)} runs; report.md written')
+           f'{len(flat)} distinct findings; {sum(g["cited"] for g in flat)} cited in at least one run.', '']
+    for g in flat:
+        rep += [f"## {g['n']}. {g['file']} l.{g['target_line_actual'] or g.get('target_line')}: "
+                f"in {len(g['runs'])} of {len(args.dirs)} runs, cited in {g['cited_in']}", '', g.get('what', ''), '']
+        for m, d in zip(g['members'], g['runs']):
+            far = m['authority_check'] in ('near', 'far')
+            rep.append(f"- {d}: target l.{m.get('target_line')} ({m['target_check']}), authority "
+                       f"{m.get('authority_file')} l.{m.get('authority_line')} ({m['authority_check']}"
+                       + (f", at l.{m['authority_line_actual']}" if far else '') + ')')
+        rep.append('')
+    _write(os.path.join(args.out, 'report.md'), '\n'.join(rep))
+    print(f'{len(flat)} distinct findings from {len(args.dirs)} runs; report.md written')
 
 
 def main():

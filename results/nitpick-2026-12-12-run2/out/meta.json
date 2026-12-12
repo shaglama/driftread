@@ -12,9 +12,14 @@
   }
  },
  "seconds": 871.8,
- "finish_reason": "stop",
+ "first_text_s": 869.5,
+ "first_reasoning_s": 869.5,
+ "events": 10190,
  "done_seen": true,
  "reasoning_chars": 243478,
+ "finish_reason": "stop",
+ "prompt_bytes": 11360681,
  "effort": "low",
- "max_tokens": 300000
+ "max_tokens": 300000,
+ "corpus_sha256": "a9febdfb36bb7167df4e0adc4939e43982f12f540ab313ca3f3e4abf84ef179a"
 }
