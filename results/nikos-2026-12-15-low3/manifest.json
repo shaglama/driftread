@@ -1,0 +1,2077 @@
+{
+ "title": "NIKOS static analyzer: its documentation against its implementation",
+ "sections": [
+  {
+   "name": "IMPLEMENTATION",
+   "role": "authority",
+   "source": "https://github.com/alternative-intelligence-cp/nikos",
+   "commit": "2f8e3c1685c03d5036bef537f9706d70b48e1de1",
+   "files": [
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/aggregate_literal.hpp",
+     "lines": 389,
+     "sha256": "87d7366675c4ec2df67ab7a2dde07e828343a993e344ad21c1b09b267fb5475e"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/call_context.hpp",
+     "lines": 173,
+     "sha256": "c71aee07fb5737f9dc85d6cf85dba9266bd3894a68f6d0d6ed8307fb7ebe6aa6"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/context.hpp",
+     "lines": 154,
+     "sha256": "1a3d074db20e002ef8291751d26c61ddc9c0935cd41ad98a4c71dd8c2c304969"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/execution_engine/concurrent_inliner.hpp",
+     "lines": 515,
+     "sha256": "a7436741888a0039174237c6d9260946a5861f1065901759fef778020e0b9393"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/execution_engine/context_insensitive.hpp",
+     "lines": 124,
+     "sha256": "b77c5e372d043eacea9835d6d8a06b7fa06bb9cbeb2db07f8818910b0e00677d"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/execution_engine/engine.hpp",
+     "lines": 264,
+     "sha256": "73af75982724706a7bd14b4fbc3a348f9d183c1b0ed479e691d35620da65adf7"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/execution_engine/fixpoint_cache.hpp",
+     "lines": 138,
+     "sha256": "ca12fe1bf1e5617c484b99f359cc411f7e941b9737b43646e836a3799b38ba47"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/execution_engine/inliner.hpp",
+     "lines": 358,
+     "sha256": "ad648045c6a3e3ee9e380717ec22889eb953eae404b050f03b0df327ebf85143"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/execution_engine/numerical.hpp",
+     "lines": 4333,
+     "sha256": "6d8255a389e914484eb82c75d1bee93119d8e94899e38e1761dbb106d55f9473"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/fixpoint_parameters.hpp",
+     "lines": 201,
+     "sha256": "0c5cb3e1b3922fe28542fb3e7f4b80aae734e9a158f817f9f56fbd221744a123"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/hardware_addresses.hpp",
+     "lines": 175,
+     "sha256": "c2e4aec36ca373e366ddd12c65312d35c9de1255fe3241489b749adff9a5343d"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/literal.hpp",
+     "lines": 399,
+     "sha256": "00a374bc3cac5db82fa261f2cc10ae98df9c8ba434f578caa321201f11215795"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/liveness.hpp",
+     "lines": 134,
+     "sha256": "f310b5e1e622f7c785fec59eabc58ec62d94bbb7457887681aa078405e3e826d"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/memory_location.hpp",
+     "lines": 406,
+     "sha256": "a172620a8956164a2b0d3cc662269983bee765f6a892db7cd40c086a15c92e5b"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/option.hpp",
+     "lines": 366,
+     "sha256": "547c5ba07297423acc5f69d38100f50046f44dce71cc616e4c90153bf1d7e45b"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/pointer/constraint.hpp",
+     "lines": 1242,
+     "sha256": "e253ef5e2526d5b193e3f473efa818fd6bb68d0fb485dea300419ce70517349b"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/pointer/function.hpp",
+     "lines": 99,
+     "sha256": "f6fc328486d7c81c98b1fa0fa10ad3b2a4192e58b764b832caa00a514e1b58e5"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/pointer/pointer.hpp",
+     "lines": 110,
+     "sha256": "2212b83c9308d472662b7e1120be4db01dc0687db78acf8544f1ec596e1605ba"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/pointer/value.hpp",
+     "lines": 138,
+     "sha256": "57d88e756c4e2b82e8681720d5ed7f163584628efa0dc3c375e6956eddb3604c"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/result.hpp",
+     "lines": 72,
+     "sha256": "bedae4175bbec5bd7d81b133aa00256baaf336c1f57bdb71c64a35a99994afac"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/abstract_domain.hpp",
+     "lines": 72,
+     "sha256": "15241bed33e53734d90ef04c419507d4e1bb7f7cc374fd1dcecfb743b04fdeb6"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/global_variable.hpp",
+     "lines": 97,
+     "sha256": "15e074b3d98bb9a1b46658542132de768c08f0273e185f676ee44477c04258b3"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/interprocedural/concurrent/analysis.hpp",
+     "lines": 92,
+     "sha256": "05cc0e5ccc492f537095d18e0cc6bf72dae8b11089a17dbfb7bbeee951f895bb"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/interprocedural/concurrent/function_fixpoint.hpp",
+     "lines": 204,
+     "sha256": "6e214d515af0f6b55b626aaa2432b385b32c4c1c653efbb7c034885908c7ee47"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/interprocedural/init_invariant.hpp",
+     "lines": 62,
+     "sha256": "195ed3b8e361cfeda3b2f5af06857ebb6d9ce52fb76652a35a98a2f88c6f1026"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/interprocedural/sequential/analysis.hpp",
+     "lines": 90,
+     "sha256": "5ef5626e7033322785765064bd51cbc86ab0aa17afdedaa33a6b5658408fe746"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/interprocedural/sequential/function_fixpoint.hpp",
+     "lines": 216,
+     "sha256": "9e490e48fb96efeac4e36bc03b1b1755ac3a7c218f5c7f7b3450c1b7a96f1092"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/interprocedural/sequential/global_init_fixpoint.hpp",
+     "lines": 112,
+     "sha256": "bda99aeb2c3e75cd8b6e32d4b174e5822ced52fde5939e645d428e7b0e8caf0e"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/interprocedural/sequential/progress.hpp",
+     "lines": 327,
+     "sha256": "bbac63656116e5bc642f8f07e9c1ed6d9f5be79710fdc9a31cc75237ff5588dd"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/intraprocedural/concurrent/analysis.hpp",
+     "lines": 90,
+     "sha256": "dba1be0a99824b1c2e2e8479fad5ed935b9ae92046fc190f67be2f8a35954e37"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/intraprocedural/concurrent/function_fixpoint.hpp",
+     "lines": 133,
+     "sha256": "bd02151f09006624a998cf9607bf620f8345b2914755e02b3a91724499a3db75"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/intraprocedural/sequential/analysis.hpp",
+     "lines": 88,
+     "sha256": "dd56082e4834f9d194f82ef555845d7adb951c7da43ed175535685446ad5d9a3"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/intraprocedural/sequential/function_fixpoint.hpp",
+     "lines": 129,
+     "sha256": "b3a71312c2c4b1075d69df0324fc4da6085b01eab86fdb9edce8193951cdb9c5"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/value/machine_int_domain.hpp",
+     "lines": 146,
+     "sha256": "233307e5a331b0fd80a463b8f8f0549c1d13a5aa3effe06d8ce83738037a289f"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/variable.hpp",
+     "lines": 703,
+     "sha256": "231f150783322dad6a157aaaf07ec0c36129371f19a609727abe0a6095af7b9e"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/analysis/widening_hint.hpp",
+     "lines": 104,
+     "sha256": "7ff2331ecef738d53e7942ddf221e3e18740e67fb65c53dda9052e2779b04eec"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/assert_prover.hpp",
+     "lines": 90,
+     "sha256": "90eb27c7b587935db8ef1d60f6b1bec445345177ed5d88a5cb6db6da505a6f7c"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/buffer_overflow.hpp",
+     "lines": 295,
+     "sha256": "87e0605f59fcd6e78d1a78b99693e76eaf093141d6830c57e4cda1621a70ad62"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/checker.hpp",
+     "lines": 188,
+     "sha256": "9dd316d723032bf22962888907af63ff021961165330a42fa206ebc6a3df9e23"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/concurrency.hpp",
+     "lines": 205,
+     "sha256": "2d86f9bf51b7c70f247d8b38cea619117100d008f4f072a7eddd0d5a9c4a1507"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/dead_code.hpp",
+     "lines": 97,
+     "sha256": "b49a8add884e1b17bffb55ec21bd30a8940e1ca65042eebedda7e932f7dc99f8"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/debug.hpp",
+     "lines": 80,
+     "sha256": "b9b020c8d814f581e1b579f7a7c1f8e7706efb8c177afb476b88d0c5bd50b442"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/division_by_zero.hpp",
+     "lines": 91,
+     "sha256": "225b773c0e883e1e087dbf76bc4429e74494fa0302a24f5c0963013e89414e3a"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/double_free.hpp",
+     "lines": 115,
+     "sha256": "ce8834b561ae2af53dac8537d46125223eb0f8085f3b598b70986d0bfd431d4e"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/function_call.hpp",
+     "lines": 104,
+     "sha256": "1293f6b603c6966f7bf458bb6dc796724eb6a126f111ec415464466437336305"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/int_overflow_base.hpp",
+     "lines": 97,
+     "sha256": "935d5295da0d0cc67cfe06f13b7094aee6d661ae082f90ca76b56bf58bc95f0d"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/kind.hpp",
+     "lines": 209,
+     "sha256": "52041b74b36a7757c1cddc95d3ed86d41f36eefeab039b65bd6c461d9ca232c2"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/memory_watch.hpp",
+     "lines": 169,
+     "sha256": "2d16cca854a55c90b05131964eb09f57c80d5a214566424120d8264f65367f22"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/move_semantics.hpp",
+     "lines": 100,
+     "sha256": "b473f84355b4627c821dc795307c5cff4b60cf0accc061521f26bbfc58d6d0f7"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/name.hpp",
+     "lines": 179,
+     "sha256": "0864bf0d6f9fbd315b65312f7c23a49e591a3483227adcacc78f3a4539df5491"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/null_dereference.hpp",
+     "lines": 109,
+     "sha256": "339cbaab426520641c174cb2d676b4949854a5250056b58d00af891c494f35e4"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/pointer_alignment.hpp",
+     "lines": 117,
+     "sha256": "ba4267e666a76c9f329b6651667bb7b47bfec07bbbfd11bbd4cc50431217a765"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/pointer_compare.hpp",
+     "lines": 94,
+     "sha256": "afe6a22cb1a74c1c9396c2bba3d06f6cecb73c7dd26bb039b25499429e5c992e"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/pointer_overflow.hpp",
+     "lines": 96,
+     "sha256": "2220b20325cb5192e08932c504dce7cb4c4db2873cc95a813db96e3af64ccf68"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/shift_count.hpp",
+     "lines": 90,
+     "sha256": "98330bb96d1eef328782dd76dbfb13224e201a9afba0aea88c29f290f44feffb"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/signed_int_overflow.hpp",
+     "lines": 78,
+     "sha256": "4f1b11dda51249906a164db56fefc7d3a9724c2b009ba795281709aad55ea7ed"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/soundness.hpp",
+     "lines": 150,
+     "sha256": "a880aa95a90b6f2ba521d62c9f4418ff3c6fb9bbbc67d697ae15516d3128bf90"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/taint.hpp",
+     "lines": 57,
+     "sha256": "78e2537cb7799a3a67831e08ddb9f987751406203a6c5ab70557414a3767e9c6"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/taint_config.hpp",
+     "lines": 62,
+     "sha256": "7040907506ae8b0fbb49ab619e2ae11bf291676250b2e4c7ba1f20cbcd205ee3"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/uaf.hpp",
+     "lines": 126,
+     "sha256": "e9a9a20bfabb6cddc0dc98d928314887ad731a27c6ffa40f3f6ac7f22f362516"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/uninitialized_variable.hpp",
+     "lines": 99,
+     "sha256": "3955980ca179221269c571608dcddc2fb521533396204a5747e35c3612bb4315"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/checker/unsigned_int_overflow.hpp",
+     "lines": 78,
+     "sha256": "08d4ac514128b9ef78532b91f080125cf1ebb89adc8bb3b3ff9e0e281abe86c9"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/database/output.hpp",
+     "lines": 81,
+     "sha256": "8899794951fde45373f487a87405244be259c06956258b154c5b4764e05d8a39"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/database/sqlite.hpp",
+     "lines": 425,
+     "sha256": "a22feeb2f4d4e05027533eac6449e7d11dbe035086138caff0ff0f484f12df11"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/database/table.hpp",
+     "lines": 99,
+     "sha256": "ef53b5e871be255ca62c77622965f056c047ef65e67070d5a62bd8b61b31eb2f"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/database/table/call_contexts.hpp",
+     "lines": 86,
+     "sha256": "6d79c21bda7fc8e738bb5933c7061b6bcf79edfdd0a707fb8a856cbbc00bfeda"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/database/table/checks.hpp",
+     "lines": 95,
+     "sha256": "0603064eaccc780c27fac563e8fa3e2fd4589791016a505c2c3c848be9f12f04"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/database/table/files.hpp",
+     "lines": 80,
+     "sha256": "b8bb1eae38f836f93b0179da4101c6df44a87fbf73c5c296c4a51589da1ee110"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/database/table/functions.hpp",
+     "lines": 93,
+     "sha256": "ba43dd64535f708521bb355116f9a494b6402e11c33adda142bfc5c12eb272d0"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/database/table/memory_locations.hpp",
+     "lines": 95,
+     "sha256": "ed9daec3826925bb8cb8651a5e65e4ca1ea6407f4c6830cc3a32e4174eb60a90"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/database/table/operands.hpp",
+     "lines": 92,
+     "sha256": "bd0d5e43b348141847a3438b63ae0d82bc1b2f0d59267bbfb6ebb543ba27a924"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/database/table/settings.hpp",
+     "lines": 78,
+     "sha256": "7f1cdc1a01f81c4df313b97ecd6f17597e1686cb290cc4b18089a6ac9dc6e1ec"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/database/table/statements.hpp",
+     "lines": 87,
+     "sha256": "2b21f53eff7aa098520b3a8323c7dd1f27553a7e2d028da38d619ff8731eca04"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/database/table/times.hpp",
+     "lines": 66,
+     "sha256": "6be4ace21f849cf4d69386493a0563c876b34c6e7f109c021e6cc1b1027b5bd7"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/exception.hpp",
+     "lines": 212,
+     "sha256": "beca3293fa415a8c7865dbd7becc140b167a3f812620b7d4ec000d1324e33cbc"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/intrinsic.h",
+     "lines": 189,
+     "sha256": "9beef8a5d6afdb085ed99352af28a247a79e9fcdac2fd9c2bb109d8f057a1528"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/json/helper.hpp",
+     "lines": 81,
+     "sha256": "46415e60011e8e56671bf62d756f12c5de674fc18d13f8b76756019512667f81"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/json/json.hpp",
+     "lines": 355,
+     "sha256": "22b8d46076a1149b7c5ae5c96110e9ea4f14af748b19b377fc4076a5c4e14a29"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/support/assert.hpp",
+     "lines": 44,
+     "sha256": "5ac059216bd36c5f963e4775f1c99128736e6e3497ee00c89eeb47fe7bbf680c"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/support/cast.hpp",
+     "lines": 98,
+     "sha256": "90f3c0b3179843ac97deb1cd6f4255e49f36e4730e543ea841dddd70a7658423"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/support/flags.hpp",
+     "lines": 59,
+     "sha256": "3a3f9613f6dbfb037d9870d3e46d2f5389a2f7ae0c20c60968a986991aff09d8"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/support/number.hpp",
+     "lines": 78,
+     "sha256": "62fd24655f895f6c722ce96ddd5e4bcd3457a644d4dff151b9732d42a876b644"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/support/string_ref.hpp",
+     "lines": 67,
+     "sha256": "3c9dd5fbdcfaf6918cf08f0bafea32d9e14b26637a2ddd7caf402517272be060"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/util/color.hpp",
+     "lines": 168,
+     "sha256": "cdc6bc43e63abd64384adb8aef90161a5340608134fb93a1611cddb098098d51"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/util/demangle.hpp",
+     "lines": 105,
+     "sha256": "b2b551088311c7ba0f45c35ed833a30afc79bf312e69d27770905096b15dfc08"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/util/log.hpp",
+     "lines": 290,
+     "sha256": "af1ba4baeb17989118447fc29a15a2e1862482f4638f24e1d8071bffaa8357e6"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/util/progress.hpp",
+     "lines": 194,
+     "sha256": "1b5f9c7ae64a908647af8f32d1f52a5dae04b0f2d3113c137bdc992392c40ddd"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/util/source_location.hpp",
+     "lines": 81,
+     "sha256": "89099bfcecc84117b20bfb077526679a12b1298ea407b1fed69336f5c40e5993"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/include/ikos/analyzer/util/timer.hpp",
+     "lines": 181,
+     "sha256": "b9ccca86c2e50fa4ec181d5e1a34eb3831323ed8e56ea8f6fc6cf7f8a059ef63"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/__init__.py",
+     "lines": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/abs_int.py",
+     "lines": 276,
+     "sha256": "f9643323cf3e04e1cd2279f47018e17304c074088d38199487b12e984af5ffe7"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/analyzer.py",
+     "lines": 1147,
+     "sha256": "b1f68e07b1f88cfcfe3a1dc1c61003ac9f9093f5bfea7f3bfedf1585afdfd1f3"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/args.py",
+     "lines": 385,
+     "sha256": "d158ed59a59f971e47cf012b673a4fc7e5dc72a5df9dd4e7dc578e9dc0dee53c"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/bridge.py",
+     "lines": 80,
+     "sha256": "a9ee877d5bb2400a8e5b5d5912127239ebaacef6ecdfcef2064cac91f55e4279"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/colors.py",
+     "lines": 122,
+     "sha256": "6d1620459bd4257fa8760ddff666b328a5d6794aba2d8545f8db7517fb3c33ec"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/enums.py",
+     "lines": 440,
+     "sha256": "dda1a8ebfc724612e9167407a725f466a7487e74c321f1d48eaa182afb4235cb"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/filetype.py",
+     "lines": 59,
+     "sha256": "b64cd2a73ca63adb01723ccfe05327998452358be9c6530d75cebf3217570d84"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/highlight.py",
+     "lines": 83,
+     "sha256": "b193cbddafde28a3c0b1e90c34466109dc434be63a93686ef2b82a7078975adf"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/http.py",
+     "lines": 77,
+     "sha256": "fa7b9cc024aff1487ffab729ade88b9ad75dc139ed601cda8f02d9499499341c"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/log.py",
+     "lines": 114,
+     "sha256": "e8535afa2120c3bb7db30deaaa7dde810018390aed1ed78b0cb4b05bc66c3595"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/output_db.py",
+     "lines": 390,
+     "sha256": "2e5ce189ce9c797b73383a5a74d21413ec9ba4c9a7315d4d2263ff139900cc38"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/report.py",
+     "lines": 2391,
+     "sha256": "cfffbf40f6c56e3e0a6080591f09c92ec5de082515fbdfc4623ccb49963514ec"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/scan.py",
+     "lines": 993,
+     "sha256": "8ccc883f688fd1f77d67902039598739816e26dae5838a7c6d77e972699dfd54"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/serve.py",
+     "lines": 165,
+     "sha256": "67fd2517a93325e6576b897bcd3dfda70594bb7054720970cd0f98d45054f346"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/stats.py",
+     "lines": 152,
+     "sha256": "eb69009500ae4f6b8fa594e996b4a83a71e37b61b6618fabb29905f385ca6192"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/triage.py",
+     "lines": 123,
+     "sha256": "c222ab5dcac40b6178fd5fb2742b6a54116e255efc618c235d9f7977e0a903b0"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/python/ikos/view.py",
+     "lines": 882,
+     "sha256": "798720d41b84773df56a5615b18b3502c568891840f2c17736df8a95aff7d776"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/script/relocate_venv.py",
+     "lines": 49,
+     "sha256": "5543f69bffce92b2ca8e01902a3bab6be996c6a726d978a1266a3b2b113efe4f"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/call_context.cpp",
+     "lines": 79,
+     "sha256": "a50431abd8b04c8045ad7c26d63de81ce9aa93a94ad8a8ce36092c7432f13924"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/fixpoint_parameters.cpp",
+     "lines": 183,
+     "sha256": "59b1abd39f23f0aa08888b8eef92fb981a6d04d16c8bb7fd85ce4743bab341de"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/hardware_addresses.cpp",
+     "lines": 240,
+     "sha256": "10b61146ca0aeb09baea389b2a3705ce242c0650ee4749a15d396f556fb328d8"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/literal.cpp",
+     "lines": 333,
+     "sha256": "f631e5b71daa88eb5d7497d3c8616a06c875fd90ec1f8c7ea6af7cd91bb5bd66"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/liveness.cpp",
+     "lines": 566,
+     "sha256": "4cbcfa71a524d8f61154f377b33fa17bd635eae1bcbc54657d667bc8b96eda26"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/memory_location.cpp",
+     "lines": 285,
+     "sha256": "e5b12ab8a00669773a8ccf253c4c0873f386ff7e30e460802ac182f06477b9a5"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/option.cpp",
+     "lines": 130,
+     "sha256": "d783ba67c72bbd7680f75017101659bc148de427dcaff1a09322edf1529cb936"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/pointer/constraint.cpp",
+     "lines": 91,
+     "sha256": "478585bf640d2f7ff34cdd52ca91bbc9e13d9be0dc7b913703ac149f602d51bf"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/pointer/function.cpp",
+     "lines": 177,
+     "sha256": "c6baafe14222de36f1d6e42a46d71ef46c4268446b4e0823b4c6c5dc831269a3"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/pointer/pointer.cpp",
+     "lines": 401,
+     "sha256": "4a4be6bd00d5755a24b76a1694b2ceaabad5a1e3b7fa07155145be036c53fd29"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/pointer/value.cpp",
+     "lines": 115,
+     "sha256": "b206d73df27555dc2b4f36750c8bb6217b04e9d58a5f5d1555c7c6d418e05215"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/abstract_domain.cpp",
+     "lines": 153,
+     "sha256": "306bce74560ca20249d7aa91a7369cdbae4be7924aa877f1aa599cc82c5c9129"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/global_variable.cpp",
+     "lines": 153,
+     "sha256": "f9e87e493fbb1899b6161f0eddc0921dc3e71d7a83dcf563eafb9476ad07b9f4"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/interprocedural/concurrent/analysis.cpp",
+     "lines": 276,
+     "sha256": "2b3e9a65cca30eecb28dc9ae8ac5874edc291a0182a62bc0aa575f2b78f3e7d8"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/interprocedural/concurrent/function_fixpoint.cpp",
+     "lines": 279,
+     "sha256": "ccee22b75c4ccb196780ef64bf977d47c16127c1cf2cc3d0649d516197f622aa"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/interprocedural/init_invariant.cpp",
+     "lines": 112,
+     "sha256": "b3f9bf69bff711612ce0274fea9989dbd0d6276c4ddcb1421c7a9e1dca063e33"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/interprocedural/sequential/analysis.cpp",
+     "lines": 282,
+     "sha256": "68b2d63746ae5b136046f1f53089e2910116ddbe94bd896314ecb760e400cc56"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/interprocedural/sequential/function_fixpoint.cpp",
+     "lines": 408,
+     "sha256": "0466911194f23106df6d3cfd6496d2e777cbaf906181342458ae52822e1e83d2"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/interprocedural/sequential/global_init_fixpoint.cpp",
+     "lines": 135,
+     "sha256": "2637cf4bfc3593729826c083e02371a4f271b76d3394c6ac578a828b9fc5d586"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/interprocedural/sequential/progress.cpp",
+     "lines": 457,
+     "sha256": "96ec87f694344f783cddc0bf1e52bd50e7a2a4177ced74743ed4a6ccf4528259"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/intraprocedural/concurrent/analysis.cpp",
+     "lines": 132,
+     "sha256": "038f3972b9006640f87eac8955ae417de86fea59fed148d531c9674c8a04d858"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/intraprocedural/concurrent/function_fixpoint.cpp",
+     "lines": 236,
+     "sha256": "72bd4b6ea41ddb874bf0e0aa7bb4be595d7354a0fc659586f7b977bcf17c88e5"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/intraprocedural/sequential/analysis.cpp",
+     "lines": 130,
+     "sha256": "a19f03f7c7b3945ed743fe0d6710a66bb51007c6354fd9eb4912975c88e7464f"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/intraprocedural/sequential/function_fixpoint.cpp",
+     "lines": 234,
+     "sha256": "67619a607e79488002bb256641133d0117a0057ddbfcd5954967510e910887ae"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain.cpp",
+     "lines": 154,
+     "sha256": "9b54182f82a1ad23d2ad2d9fed0d6f249345c7de0f3d4d1b49d7b1d4aa67a90a"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/apron_interval.cpp",
+     "lines": 87,
+     "sha256": "f4414f0ff88920d7603e79941d34deecac2ce9001e578990111ab6e11495a987"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/apron_octagon.cpp",
+     "lines": 87,
+     "sha256": "7f861c68451947b918bae129b6b15ecf5acb722a53c86b878ae4923479dc743e"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/apron_pkgrid_polyhedra_lin_cong.cpp",
+     "lines": 92,
+     "sha256": "e992ae9623a9acc17a05c5586589ae61dfaf5b8c3b1df21cc3c710de0cafe5fb"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/apron_polka_linear_equalities.cpp",
+     "lines": 90,
+     "sha256": "c7d8affc226e2ac55046d7c1e5620882bdaf297c8be9867384f2a4f9f08f9747"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/apron_polka_polyhedra.cpp",
+     "lines": 87,
+     "sha256": "3feb438e0d8a1f3cc4e60b5b79d90d4fe50d8e5ae8e4261b2b4c2baeeef9eb69"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/apron_ppl_linear_congruences.cpp",
+     "lines": 90,
+     "sha256": "2a501dc3524d1f7937d1f2b00c60a8c11e681c3b2feda9def0f2569ad457a928"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/apron_ppl_polyhedra.cpp",
+     "lines": 87,
+     "sha256": "8206a33c7a268d7e8032b110178090807c8d24ac8c1a985ba6447d7f57dba559"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/congruence.cpp",
+     "lines": 69,
+     "sha256": "dd061e1f4519e6def9f12796f061ef0974741bee473957b5058679b0f97884a4"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/dbm.cpp",
+     "lines": 73,
+     "sha256": "d2def81240942f958c6f7dbed6451dd5fc334bd73acac3d2eb5b238a051cc44e"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/gauge.cpp",
+     "lines": 73,
+     "sha256": "de0074f504750c2dc3537bbe2dc2a56f30a115dc8fc7668f9caed29cbb8ee0fb"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/gauge_interval_congruence.cpp",
+     "lines": 74,
+     "sha256": "713049c1439f63725bc67960a2dc93a1941bf96a7127bb02e3317d805930c9e1"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/interval.cpp",
+     "lines": 68,
+     "sha256": "226f88f7e8261fc43fff1574c6ae5924d1e9329e13c77acbbc2beb1e4257aeaf"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/interval_congruence.cpp",
+     "lines": 69,
+     "sha256": "e307e719adf98673a77dd5f783eb5d5e238df0d7a42d5980f35dd4c7922f5c08"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/var_pack_apron_octagon.cpp",
+     "lines": 91,
+     "sha256": "d6c9155d401e04430f5a20cb7ea04f1d676d6b33aaafa177f24ff26bc1876aa9"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/var_pack_apron_pkgrid_polyhedra_lin_cong.cpp",
+     "lines": 96,
+     "sha256": "9d222baf855152ffc8aa82c0e8e502ee2e232909a795c12de7164339e74037c5"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/var_pack_apron_polka_linear_equalities.cpp",
+     "lines": 95,
+     "sha256": "8b8f0c76055fca16019d06d5ec17c37e7f9cb475bb96a0c224fb219d1601ce39"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/var_pack_apron_polka_polyhedra.cpp",
+     "lines": 93,
+     "sha256": "df10e566abafbae002985267ff5890f0f6404fb4b5fec41dfb54ad423291034f"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/var_pack_apron_ppl_linear_congruences.cpp",
+     "lines": 95,
+     "sha256": "833d3d898b030e755276b37bc6fdf155379490e4d81f99a7fa04dc4b1c3a5ba6"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/var_pack_apron_ppl_polyhedra.cpp",
+     "lines": 92,
+     "sha256": "b553141f893e84b816191382de7e739d9fe5d07892c40839b9a074bf1d765df4"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/var_pack_dbm.cpp",
+     "lines": 73,
+     "sha256": "3d9e2fbe4655313c180ba00bf99e1b4383b5b9a746145ff14bfa16920a35333b"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/value/machine_int_domain/var_pack_dbm_congruence.cpp",
+     "lines": 74,
+     "sha256": "3619816bace89bbfc8c79cc761f45930b1701414c732f605fcb58a625d564d95"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/variable.cpp",
+     "lines": 440,
+     "sha256": "76c0548f52794795fb9aedfad5d1d5c31e81e5ae092d3886a44ebc96c6d1ee09"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/analysis/widening_hint.cpp",
+     "lines": 206,
+     "sha256": "6862fe236ef11adcf1f3aa381263202701f938c12e3f95ce2c26dfa503799b42"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/assert_prover.cpp",
+     "lines": 148,
+     "sha256": "475a1108e3a206a5a62de9cf99f3bfd00c782180422d4d91d12b55b51f08e7cf"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/buffer_overflow.cpp",
+     "lines": 1474,
+     "sha256": "9998e1427ba72e8282809ea1c3d7ba09e2bacbba630b788351dc914e31ef2133"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/checker.cpp",
+     "lines": 152,
+     "sha256": "e0e7020d2f024f0bbe3d0a077ac6a9d678412ebf89ba82eb0c6b6075045902ee"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/concurrency.cpp",
+     "lines": 1453,
+     "sha256": "0a32782ae1819cc7ca244921dc64ad8903ef43cec4cac30d0af4bb481f420029"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/dead_code.cpp",
+     "lines": 182,
+     "sha256": "7eb8812b01051d3e1c544fcb2cf459c8b07edaa53cd1ccc23ad3368b41b5cdb2"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/debug.cpp",
+     "lines": 269,
+     "sha256": "f9cde6965b5cff99a3e621116057efc1dd76998abee18753eb9600b567373541"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/division_by_zero.cpp",
+     "lines": 151,
+     "sha256": "b39a4d1f5d257e22a324bf57ad5940a258932f9b572121d2a600855f18bf619b"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/double_free.cpp",
+     "lines": 400,
+     "sha256": "9a630e8cdb24c3d403d24cdc89eb5add731adc07fcab1d95ee2406e30842439c"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/function_call.cpp",
+     "lines": 240,
+     "sha256": "382a1b1191d61e2c6c743f1d9188246a53de08178ee77a42e7217eb3fb4788ba"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/int_overflow_base.cpp",
+     "lines": 263,
+     "sha256": "ff27ffe400b08fbe8669c773a77d2167a68c449968127b4a2c3c5b2f9cf4de3d"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/memory_watch.cpp",
+     "lines": 720,
+     "sha256": "74768aae03dbf489c1017d4d7bf8610cf8a84916b5c3798272c0ae78d3ab586e"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/move_semantics.cpp",
+     "lines": 235,
+     "sha256": "9b75ae9b56ebb66848a2384cbceb4ce75d5a6bf4b4a1e94a7f30da7e1fdb771f"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/null_dereference.cpp",
+     "lines": 545,
+     "sha256": "8248bcda144abaf3b538506348a93f45826f8f7350f8386e791951d519d8a005"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/pointer_alignment.cpp",
+     "lines": 391,
+     "sha256": "c90dcf91e79d6e12d4a3f3fc74b2d362d89b3d51f09870961a709fab197355ff"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/pointer_compare.cpp",
+     "lines": 246,
+     "sha256": "9285297bf1a2be12c8d279dac9e60536ec13ac31b75adfdf7bf0d5175b9364bd"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/pointer_overflow.cpp",
+     "lines": 188,
+     "sha256": "de3b30cb4baf6426434b017d1a40d87198685216b0edf5d3e57773307cb0f8c6"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/shift_count.cpp",
+     "lines": 168,
+     "sha256": "6f31fb41435865342cf31b2e6fdc9e8a0951dfc0084c8f643ace33d60e9340a5"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/signed_int_overflow.cpp",
+     "lines": 83,
+     "sha256": "6795ef7f7d8e66ae6317aee450050f6b48a2acbe22bc217dc444c4c559b79242"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/soundness.cpp",
+     "lines": 749,
+     "sha256": "bebfaf863e9d377bac8ed1c15f43dae202df85d6fb17c1958a427501596444dd"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/taint.cpp",
+     "lines": 246,
+     "sha256": "90a59ea34d98c73fd2b32c09b81403f86194589013202d02f8669fd330967178"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/taint_config.cpp",
+     "lines": 94,
+     "sha256": "c0978ea04147f4802772c3e58a4715cb3c15b291982c9f4fecf1ba952c6f6c7d"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/uaf.cpp",
+     "lines": 245,
+     "sha256": "b4bac95530489b6768d1896b6b828800e8494ce3f33f9feeae6ec35aa6c88fcf"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/uninitialized_variable.cpp",
+     "lines": 287,
+     "sha256": "8baf9c66802379d27a66be4c8d080114f5f4a9510cb1effd820529355094f263"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/checker/unsigned_int_overflow.cpp",
+     "lines": 82,
+     "sha256": "57887e053549a0eab9c0da408fb9aef5cc68c8ff58fe4a42525859edeb0c4e2b"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/database/output.cpp",
+     "lines": 64,
+     "sha256": "11a66f606e578cbc0308c30b022a787895acfc2372fa8d1334f6bb78e7357bfe"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/database/sqlite.cpp",
+     "lines": 505,
+     "sha256": "0c2ae31486cc67888eaf20790d381db749075f231a59ab1438269aaed895f040"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/database/table.cpp",
+     "lines": 67,
+     "sha256": "682d24671195b88eff4663cfeebdbc4f6bf7b5be432ca149d9c52cc7a3c878eb"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/database/table/call_contexts.cpp",
+     "lines": 105,
+     "sha256": "33d6b98a3245959b77162e704da268a776d5ebd90f6d42520d3043f921ddf8d7"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/database/table/checks.cpp",
+     "lines": 109,
+     "sha256": "893f19475ebcb861de269670cc2a33a8852fa17205f359fe1f8407661450072c"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/database/table/files.cpp",
+     "lines": 92,
+     "sha256": "b61fd8c4b61c1a74e73d93142ac639c0eb2ed84ded8ec716e4c9976ea8887e6c"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/database/table/functions.cpp",
+     "lines": 121,
+     "sha256": "62895e622dc87b566c35292e5098f2eb664059ee0555f4d965598dc6cfe37a1b"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/database/table/memory_locations.cpp",
+     "lines": 205,
+     "sha256": "a3e21a37d08e90ccc15f5135e26e618516885220cadddc4ed8481fe3af0db865"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/database/table/operands.cpp",
+     "lines": 1137,
+     "sha256": "dc27cd51227ec220c8291148040c9177799c0453ebaaeb0a351a787cd8d3e1f3"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/database/table/settings.cpp",
+     "lines": 74,
+     "sha256": "854406e1e0202906650cc7dcc1973ebe3176dc5778550a254f6a6d1cf7a153e4"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/database/table/statements.cpp",
+     "lines": 102,
+     "sha256": "19a3eec4ae73b8342e9bb35a5a762af679caad8660981bd43abce3b923133ee7"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/database/table/times.cpp",
+     "lines": 62,
+     "sha256": "ce1408cf2ce54ac603cb1b679e6541285bbcb92d220be7e0c04a94642b23edfd"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/exception.cpp",
+     "lines": 82,
+     "sha256": "44a786c3f7688a594068f68e8170aa67773cae1becf591d30c0aac13511fa62e"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/ikos_analyzer.cpp",
+     "lines": 1199,
+     "sha256": "0a634f83cf56b235b421978d7524b3543840241b839e3031fa9d9cdd0186f20c"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/json/json.cpp",
+     "lines": 141,
+     "sha256": "152bb04c893816cbb7c7dcf2061c1b07113b78861646a0dbee278800ac148942"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/util/color.cpp",
+     "lines": 55,
+     "sha256": "954d32ea6aead775a2a9440bb84b73cf56f2183943307d5b42ed38ea89e0fab1"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/util/log.cpp",
+     "lines": 112,
+     "sha256": "f13b5bb9dd1d4706f95accae5d924bc5bd37cc5cc0a419af8aa3d40e57d2eae1"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/util/progress.cpp",
+     "lines": 199,
+     "sha256": "babb9476a1f45e08fb46035aa923288915268f027d154fdb2712b62abd88f13e"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/util/source_location.cpp",
+     "lines": 96,
+     "sha256": "98be3eeeb5470b219fc4e94fc7b96ab38f7e2857e36827d24ccc9fdd127e6fb4"
+    },
+    {
+     "file": "IMPLEMENTATION/analyzer/src/util/timer.cpp",
+     "lines": 61,
+     "sha256": "ecc1a98a49997f3dc152a8f973b8d4ecbb92f4bfd80f8e31cfe563d8504f80f1"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/format/dot.hpp",
+     "lines": 98,
+     "sha256": "bb47f043af805ca778a021ab04748eb09c38879eedfbfb4ea075753255ad51ac"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/format/formatter.hpp",
+     "lines": 112,
+     "sha256": "59baa41f9566e9a5aef307498ac455856e41acb31d7db09ed9c4f747eb946302"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/format/namer.hpp",
+     "lines": 82,
+     "sha256": "e8b2bf9e01b9fe19d66d4cf67edbea89186155278b7a1401d0d0ea7246a9d69d"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/format/text.hpp",
+     "lines": 124,
+     "sha256": "d4f940e8d227f3b3699a0cafdf56e4f3619ba77e11f121340f78c27a003b2ba5"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/pass/add_loop_counters.hpp",
+     "lines": 82,
+     "sha256": "1912375217160ad4b22db7fce0e493f1008b3855ac4ee30af713dcb2c555b4cb"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/pass/add_partitioning_variables.hpp",
+     "lines": 81,
+     "sha256": "139718c4420214bfa4e9736096a95d5b6b9beb0695734ec849b2f8e683aac001"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/pass/name_values.hpp",
+     "lines": 79,
+     "sha256": "e8c9004d4a0f29d2f7f579fe623a9ebd54427e3df4a9f5a411b5ca31ea4adea0"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/pass/pass.hpp",
+     "lines": 106,
+     "sha256": "d7b0ce8988f376cb1e0670a63ec94edc7be2108cb1f58fc5993415cead584b32"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/pass/simplify_cfg.hpp",
+     "lines": 75,
+     "sha256": "8b06387e68a45fd00ab9e06f0a18690d38be9a747b3a399b141b6d713fe93f09"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/pass/simplify_upcast_comparison.hpp",
+     "lines": 117,
+     "sha256": "aec1d68388259a2c8f55520a53167a69ab5ed1964047878ad25461d1a2a6d73b"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic.hpp",
+     "lines": 67,
+     "sha256": "2a0b05304cf4b8380db9fcd5eadbbbd90f03a5580061b8608f940878d7fac920"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/bundle.hpp",
+     "lines": 200,
+     "sha256": "607becd4cafa54f3a23b7ffe51bedb85df04df6f5b5d488087756e8e4fd17ea4"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/code.hpp",
+     "lines": 508,
+     "sha256": "4a6fc275cf4b0f93d6face7cd49d2f32c9c2ecc1ec3484bdc5f46f038b3009c3"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/context.hpp",
+     "lines": 93,
+     "sha256": "930ef70c750398f21bce9fb7b3a786aeb7ba08e8326681a903b230a3ff74cd1a"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/data_layout.hpp",
+     "lines": 238,
+     "sha256": "6c1c13d8a2f454125cd5800adbeb029fe15bb980a97af7f0654eeefd2af64e11"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/function.hpp",
+     "lines": 242,
+     "sha256": "15379f803a34859ea78d79f8948b298ed670b52f60796258040518c85170b9e2"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/intrinsic.hpp",
+     "lines": 201,
+     "sha256": "bf06316a6de1e11fefcbdc5a629f359ce7ca55e2c537c6bbe48b51582e0d64c3"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/statement.hpp",
+     "lines": 1651,
+     "sha256": "48d33fa2b05ab06bfe240500007cc5f4953c1c5778db1d60739f7f6f30838a60"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/statement_visitor.hpp",
+     "lines": 191,
+     "sha256": "b67d46b768a3cebe55acae1b8d90b93a52cc4ac56f02afb9dff0479674fdd954"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/symbol_table.hpp",
+     "lines": 165,
+     "sha256": "4d18c11989f44b210ef87146cf4da404b3aa644e676240f205f29e0c98873b2e"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/type.hpp",
+     "lines": 670,
+     "sha256": "9ce43894b0860d39e5ed446dab9b082dc9fec00cf8e395feed63606eccfcd3a1"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/type_visitor.hpp",
+     "lines": 144,
+     "sha256": "c01a81ddb2e9b6e0a753555a5249bf63e346e203b36a7a1c8d026820de5d8721"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/value.hpp",
+     "lines": 814,
+     "sha256": "0d3ecaf72ad64507addab634685358f8685c063e63b22af1736ca1e331c12077"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/semantic/value_visitor.hpp",
+     "lines": 168,
+     "sha256": "c97c10ebd8c957f34b676b541233a199ecdb2cd202a3b2591a874ed25e608251"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/support/assert.hpp",
+     "lines": 44,
+     "sha256": "5ac059216bd36c5f963e4775f1c99128736e6e3497ee00c89eeb47fe7bbf680c"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/support/cast.hpp",
+     "lines": 98,
+     "sha256": "272eb4d5bbce613eefa9747a595fa3c94f33c5a6d4ec069d5c5bf659010c55d6"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/support/flags.hpp",
+     "lines": 163,
+     "sha256": "8e1c3dc1f342465501cafee9802e06e69e4c81587d8cd6ea15d71a5921cebff8"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/support/iterator.hpp",
+     "lines": 66,
+     "sha256": "eca6361a31b3254e82bf771553931fb60e361430097ef287126fb62ce44a4508"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/support/number.hpp",
+     "lines": 71,
+     "sha256": "9aefa1fc317ab38941be94df2e573f8fe9bbb07c5711509040914c0a57ae3ef5"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/support/string_ref.hpp",
+     "lines": 57,
+     "sha256": "e4f6ffef5d704863180a6a1ec4f706e0cd564e7ac908a5dee3432cfd9e1a40f6"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/support/traceable.hpp",
+     "lines": 142,
+     "sha256": "487ac6ae9b02b25460465b0f2d8e872011ef1c62eefca1a591d5baeb3e604169"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/verify/frontend.hpp",
+     "lines": 112,
+     "sha256": "e88a9b1cfd8807741a48b2de147741077be9b22e37a1c03b4f843f021b5a4b2a"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/include/ikos/ar/verify/type.hpp",
+     "lines": 140,
+     "sha256": "cdb70c90834c41856f09a52c71cb8f9bc526680ab1c4a5b6d341d8efffbbfd0c"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/format/dot.cpp",
+     "lines": 130,
+     "sha256": "cd211cf4aa153a1529202d3454314b03a54bb020a5b41d6d4b890846a51c135e"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/format/namer.cpp",
+     "lines": 191,
+     "sha256": "c627b6d1e77417b18353d015657ede227992c56b25944e682eb369c85ab7f363"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/format/text.cpp",
+     "lines": 712,
+     "sha256": "70ddfb9cf9118df97741830d1db88df722294654e848d04b8c53a88fb22bf532"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/pass/add_loop_counters.cpp",
+     "lines": 199,
+     "sha256": "260bb0e31c54a517aa790cb7e0def8084aa8cb16b6c377e6bc36b58ff586d394"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/pass/add_partitioning_variables.cpp",
+     "lines": 294,
+     "sha256": "cbcae2b61d96c7d6d760c5f9074cde6c8a73ff1d8f358fd7893271f577832c6b"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/pass/name_values.cpp",
+     "lines": 117,
+     "sha256": "7da18f3a17dfbb540ca0fd705df5b68c36e3362b24b95a128842a3e9ad260871"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/pass/pass.cpp",
+     "lines": 75,
+     "sha256": "26ef63395daadbfc7f7d89645c5b0c468aeed20a4564f0928b3ea9f9f4ed36dc"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/pass/simplify_cfg.cpp",
+     "lines": 161,
+     "sha256": "24ee3a57047a5183f925064a325d00318f14163cd16c882bab51cec942f90fe7"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/pass/simplify_upcast_comparison.cpp",
+     "lines": 243,
+     "sha256": "7d94c2fb95e2cceaeb474aca6ab17f8c3bc0548f72f9629d29745b3f6af9db7b"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/semantic/bundle.cpp",
+     "lines": 139,
+     "sha256": "20fea7f9fc783279046082b1c44f1261495f6359b684c6a92a624e1ea1396421"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/semantic/code.cpp",
+     "lines": 324,
+     "sha256": "6163dd478e257d8f9305a6300924daeaa843bd191d8c6672539dffd894c2671b"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/semantic/context.cpp",
+     "lines": 56,
+     "sha256": "2efd933c0223826cb69f10cfa680d383b83256906fc9b49627cbe7b5acf18361"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/semantic/context_impl.cpp",
+     "lines": 307,
+     "sha256": "f4904f83fb63d02df28ef4817cd2906176f529c27acb49b5dd1d17cd6bca1f56"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/semantic/context_impl.hpp",
+     "lines": 283,
+     "sha256": "37a20923fb358cc2e2e170eb8fb456db63c28122a2024a110b218539fd1d8e80"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/semantic/data_layout.cpp",
+     "lines": 319,
+     "sha256": "04c263d053e5681d7205a46afaab6fadc2419d413f5c11d378f00cbc41052407"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/semantic/function.cpp",
+     "lines": 125,
+     "sha256": "dfe6692c0fb02ef42bd2e7156d9f445a0cfde661a5ac7666767a5875bdc8f2df"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/semantic/intrinsic.cpp",
+     "lines": 843,
+     "sha256": "acbc2089372a1cfef580d488bd1a15720ae01b831dc576dd1fb6d4ee6bbfcbc3"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/semantic/statement.cpp",
+     "lines": 1207,
+     "sha256": "b7749f9f03ed21e3c4a29c3a0c4bd8dd95aa43d84daeb82f7a889716b9b293be"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/semantic/type.cpp",
+     "lines": 468,
+     "sha256": "2ee52afdf3fc6737c727859d33dbfde1e2c220be9a8abb04cb34001dc9bb6395"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/semantic/value.cpp",
+     "lines": 419,
+     "sha256": "bbfcce898850ab57e12cf637d1eb45970e475a19510204b5efff68af691857f9"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/verify/frontend.cpp",
+     "lines": 111,
+     "sha256": "89c45e43b6b6f75323ddb7df94e2c97718a50d21fdbe4278d11ab9ba5e33f7a0"
+    },
+    {
+     "file": "IMPLEMENTATION/ar/src/verify/type.cpp",
+     "lines": 845,
+     "sha256": "d565791a09698b4f94ce81b0da7c72e0fec69e5449efa561f0bef693e5f08322"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/adt/patricia_tree/map.hpp",
+     "lines": 1359,
+     "sha256": "fd52352a3d55e391bba353a2ded16d2887498006780e517741e74b5f44ee805b"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/adt/patricia_tree/set.hpp",
+     "lines": 990,
+     "sha256": "f138d1032387b4e0aeab2f2387097cdca3f6105d1e7f1e7da3bf94fed379119c"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/adt/patricia_tree/utils.hpp",
+     "lines": 81,
+     "sha256": "ea1f57637ff58d6cc5e0dcc705a2af58745195ee7f63114c3e7ab674720c72b8"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/adt/small_vector.hpp",
+     "lines": 83,
+     "sha256": "57fba666103372d5acc3b0eca22efcefb1e4963d44244cf4bea4f31730ea1ddb"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/adt/string_ref.hpp",
+     "lines": 67,
+     "sha256": "945a7dd3257d44d8277217e6a7ed6f8df60e2385d9f38464bec565469611afb1"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/abstract_domain.hpp",
+     "lines": 250,
+     "sha256": "f272eb06eceb9ab7ba07a7a5c04fd8761923f764cf5d6344c77e468b7303b349"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/discrete_domain.hpp",
+     "lines": 258,
+     "sha256": "93385548d63b4253ff9a38fa5b711e91d4c415ded7ce127adae7dfdc5a6b7bcb"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/domain_product.hpp",
+     "lines": 554,
+     "sha256": "019dcb0c668fbf22f711569c47a6f2ed02a89042e310166a639755f8b623c3d9"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/exception/abstract_domain.hpp",
+     "lines": 168,
+     "sha256": "5dc0c35bfe779143a7c4a3ff75c829a087ea00e9c784c731299e1991801a0c61"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/exception/exception.hpp",
+     "lines": 431,
+     "sha256": "b04c815c5ea9d42cd586cffeec427d7262bca1df5ca79004c467c8acb5300cec"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/lifetime/abstract_domain.hpp",
+     "lines": 101,
+     "sha256": "f7458fa45b2009bab2ec1b543acc42eba3f232dd94759b7b3f4cc4847c7d8777"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/lifetime/dummy.hpp",
+     "lines": 167,
+     "sha256": "172e01ef187e65d04e0fd7d9ef232c1a499685327da9713325096f656c8abedb"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/lifetime/separate_domain.hpp",
+     "lines": 181,
+     "sha256": "cba6e2566c64066abe7246374ab2accbf0f49992f76f879d72622f6686075e50"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/lockset.hpp",
+     "lines": 156,
+     "sha256": "d63432d5312e46801a028c20a61d7225aa9adf51fdc67b62b83fa7c37227f5a4"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/machine_int/abstract_domain.hpp",
+     "lines": 264,
+     "sha256": "42019a88f963ca0e11d402283f5bc74d73473dc9d1b9ba8ddaac26faf8932a3a"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/machine_int/congruence.hpp",
+     "lines": 345,
+     "sha256": "624d03315c21aac4c8114f150f81920b91b3e459b3ff5225ecd50279e12fff3e"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/machine_int/dummy.hpp",
+     "lines": 267,
+     "sha256": "0526ee9706be7d7a1360cda52e0ce5cf4a3b5fd367a3a1bb4b9ae906672ac242"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/machine_int/interval.hpp",
+     "lines": 407,
+     "sha256": "7e9318f32a103adb5c6058b2638463d348e790845b5f2dc638a1e5208a2281ff"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/machine_int/interval_congruence.hpp",
+     "lines": 361,
+     "sha256": "47baaa39946bd680598cd16a50015e395f81fe37f318cb7da0db9d3bcb4091b8"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/machine_int/numeric_domain_adapter.hpp",
+     "lines": 834,
+     "sha256": "9329998a43b4dcccb58a9802b19e70162d8e359b564f28336adbe9244f749bbf"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/machine_int/operator.hpp",
+     "lines": 183,
+     "sha256": "db69991314ef8a7c024d26cea15ffa0157677737ae031ba4480a44499a3eda93"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/machine_int/polymorphic_domain.hpp",
+     "lines": 909,
+     "sha256": "47c207c4ddb7ccc2950c0ff5a95adf583c0ed0280aad251659c9f37e47b1d960"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/machine_int/separate_domain.hpp",
+     "lines": 469,
+     "sha256": "23800e9f7e06d51e5eb8aae7e8ad6115685d666d176c379b88c0aa6b521c8160"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/memory/abstract_domain.hpp",
+     "lines": 258,
+     "sha256": "ab02af4b1d5a8220b0a355202d1b747e5c05d5eb0fd16d4f8f18f64181d3b5b8"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/memory/dummy.hpp",
+     "lines": 857,
+     "sha256": "5825495363068d2e54241c1e0cd2dcb2b3382e81d438036606175e6caa39ba86"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/memory/partitioning.hpp",
+     "lines": 1723,
+     "sha256": "682eead03d5298e40de8b52e782abac7e7fead207cf0a093736cb7be825ff0de"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/memory/polymorphic_domain.hpp",
+     "lines": 2260,
+     "sha256": "71c1663914b5dac9dba77ad6395cb63cd28a630eb290996ddbe7fbeb68591beb"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/memory/value.hpp",
+     "lines": 2547,
+     "sha256": "3dcaa3df5ce4b553a0e1d75dd9c7ac5bc36950739c5d19000e722ba6e4282b8d"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/memory/value/cell_set.hpp",
+     "lines": 211,
+     "sha256": "d240c66ab0c9a9dc9d6d9a50ba2f1aadc9e20cc7090fa43cc86a6f0fd739bc79"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/memory/value/mem_loc_to_cell_set.hpp",
+     "lines": 60,
+     "sha256": "664c97ba54f35c9f51f1cae843ec51042808bda9cce8684d9f554e942123c860"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/memory/value/mem_loc_to_pointer_set.hpp",
+     "lines": 404,
+     "sha256": "02cefca20caa66b81fad9266b69d543560cd36081600514e90a5a219a3e5facf"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/nullity/abstract_domain.hpp",
+     "lines": 112,
+     "sha256": "09274a1846d5d9066d049062eba894776676ef361575d6ffa9898e706e019a6f"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/nullity/dummy.hpp",
+     "lines": 173,
+     "sha256": "082b65198f6208abad90e97c38d5fac4b42c5192da86bc70a037a771e535c3e6"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/nullity/separate_domain.hpp",
+     "lines": 229,
+     "sha256": "958d4863f2013247b1c560550fc0d6393da803c399c34782cfeaa4eb445b7b31"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/abstract_domain.hpp",
+     "lines": 262,
+     "sha256": "406335364834d362e1b12a648185ecc14f96303296fe81b0277f75808edd809c"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/apron.hpp",
+     "lines": 1302,
+     "sha256": "c76d7af09c706058e6a581226a7432e2c9a23ad58c5af7b398e21b31fabd16e9"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/congruence.hpp",
+     "lines": 345,
+     "sha256": "62be18f0cdb885f02458c80af4d2b8abe5728eda9c61ea83f3b090ab2c91887e"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/constant.hpp",
+     "lines": 446,
+     "sha256": "ed96ad9385b2005601ae01e6802178ab6aecde5ba7d100e8b47345311948703f"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/dbm.hpp",
+     "lines": 1523,
+     "sha256": "33acf27dfb544d63d28d3548ca2a54a829756aa6a42bacb0510ad94f71d1555d"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/domain_product.hpp",
+     "lines": 804,
+     "sha256": "6130ea85f0679463691f144fecb1d14c61964c0c1eb51af0ff43f8a987f94e52"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/equality_congruence_solver.hpp",
+     "lines": 218,
+     "sha256": "b617f96515d559957781865990fcc1381c8201abb501cbb2f69eeedc585f6d1e"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/gauge.hpp",
+     "lines": 1321,
+     "sha256": "2ba3e24bdf230ea61767016afe5cb273e0cd1f562c1449b43c3192d2208a8326"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/gauge_interval_congruence.hpp",
+     "lines": 480,
+     "sha256": "7dfaab8e87f0bb2ad86554b9f4fb2cd24fa5edd76ac6aa5c5a6c4f238ee703ec"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/interval.hpp",
+     "lines": 339,
+     "sha256": "c5594d6ae211e8a1609ff3050582f173871da00554c1658feed21ddf2ad599d5"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/interval_congruence.hpp",
+     "lines": 323,
+     "sha256": "781d9d4f556a6c5878a247271263d652b4f5bd86fd8308c2ac73e784914823b8"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/linear_interval_solver.hpp",
+     "lines": 311,
+     "sha256": "08514433250e3e4c1d670b3ce3b9dac0c8651f0fbb9131cfeab4a62149da2481"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/octagon.hpp",
+     "lines": 1663,
+     "sha256": "f709521e7c757e999a151a29020defa296377fa3a3fbe7852ca494d92a2d6c25"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/operator.hpp",
+     "lines": 221,
+     "sha256": "38d99da9ad583b171f0471620d2b4d5206e7fdfeb0931b85a70d95770135e351"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/separate_domain.hpp",
+     "lines": 440,
+     "sha256": "76ea13b7ef1535bb8558e17fa45ec592aec93e5e99dd36d424612d86e4b71ee3"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/union.hpp",
+     "lines": 734,
+     "sha256": "e3e120ed74958100160804287f6618f82e00372eaaaba06c71e02569d611ab10"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/var_packing_dbm.hpp",
+     "lines": 434,
+     "sha256": "e4fbe2612c01d2563e8ca964e09227493c8323a5241b937793de2ea8f4f646c4"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/var_packing_dbm_congruence.hpp",
+     "lines": 507,
+     "sha256": "0cdc82006a29b47cf38c042f711f5c16a35fad325e70b70859423e53942fb961"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/numeric/var_packing_domain.hpp",
+     "lines": 1405,
+     "sha256": "1b070aaad66462758869851b0d6404eaf165e14787add18ef92b411250b403e0"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/pointer/operator.hpp",
+     "lines": 62,
+     "sha256": "bde9cb42315387fccd533e081b1896d097d236fd2aaea9a153f2ac4cf4820c9e"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/pointer/solver.hpp",
+     "lines": 889,
+     "sha256": "c8de5007742a3e0fca544f35b8c3e159a9c1b54ee8b9944692c178b688c38807"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/scalar/abstract_domain.hpp",
+     "lines": 546,
+     "sha256": "2b0f08dc4c5a98e6d447749299ec209dcb574c64bcad88a18ba3362d4ef51596"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/scalar/composite.hpp",
+     "lines": 1970,
+     "sha256": "5407c67be2b4fb8c655d52fc48de7d6310caba92f967de51225e30e4537105a9"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/scalar/dummy.hpp",
+     "lines": 596,
+     "sha256": "2ffcdce75c0a797a3d655076fd5fbd814964e2d060b758f74c9a703fb1ba5799"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/scalar/machine_int.hpp",
+     "lines": 1395,
+     "sha256": "f2ae9f79f96ade83ccdd2dd2e2228bb8abf47b3029870c6db8c8d706c17dbb1b"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/separate_domain.hpp",
+     "lines": 346,
+     "sha256": "ff933c81b18d45894b9b6dde189f942cf4a03a848f85d61615b3b1835f3fd7c0"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/taint/abstract_domain.hpp",
+     "lines": 79,
+     "sha256": "be2765fd5a8d79ee78fd5cf95425bca6ac30722d673c1eaeede2bc565a0e4306"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/taint/separate_domain.hpp",
+     "lines": 162,
+     "sha256": "e46b37452e06cea33ac482e91e970ca1a9804f5c8f58acfe1821effca8fa7d6b"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/uninitialized/abstract_domain.hpp",
+     "lines": 104,
+     "sha256": "8fc47c887c64575ff25004a1cdf451b3656f0ead701120411a04008ffd85fd84"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/uninitialized/dummy.hpp",
+     "lines": 170,
+     "sha256": "bd132e32f3aabe1ccaebabb2171715670d00f82d4dbf4af21fa120a32953e76a"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/domain/uninitialized/separate_domain.hpp",
+     "lines": 185,
+     "sha256": "bab96ad09c699f3c1912f4819428643aff9f783a5f513607cd5de6feb92c77c6"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/example/machine_int/variable_factory.hpp",
+     "lines": 225,
+     "sha256": "f57e155aab84fad40a23443857c54ae6908fe1db68c62dd25b5119920e023bd9"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/example/memory_factory.hpp",
+     "lines": 191,
+     "sha256": "7158249496f7c54e00d4ea54c4a933af8efa45bfbac95d8635751e3c610f63f9"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/example/muzq.hpp",
+     "lines": 866,
+     "sha256": "1f33ee28c0dc5bc63254469d07c785d52e2db0d5e1949fef3fc0463831406315"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/example/scalar/variable_factory.hpp",
+     "lines": 407,
+     "sha256": "80140982eceac2c21fc78c14081b2236c86f41f6de63f4bee87fecb21afbdabe"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/example/variable_factory.hpp",
+     "lines": 191,
+     "sha256": "25eb22875f2af55f919a26a2e50ab85ca86b29ac33415b945abd31bae397a648"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/exception.hpp",
+     "lines": 126,
+     "sha256": "ae1fb69be737343131dcb8de60781b9febda47e796f5fa68c581e91d161db663"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/fixpoint/concurrent_fwd_fixpoint_iterator.hpp",
+     "lines": 689,
+     "sha256": "13812b76cc3a61004b7a17dbfa4c50e9a223a5cdd3fc95b53e48e79ddfe65476"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/fixpoint/fixpoint_iterator.hpp",
+     "lines": 141,
+     "sha256": "b967aa14b5a31b24240bf2eb38b00a919956689cef408a4e7d08d3fd0354cda8"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/fixpoint/fwd_fixpoint_iterator.hpp",
+     "lines": 496,
+     "sha256": "343b25d1b557e1b901713154f0b73c5f6a918469ce34d5c0e08844999c84b401"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/fixpoint/wpo.hpp",
+     "lines": 851,
+     "sha256": "ff40238f082563cfdab673bd4a466c86696e936c50c7f42ad7f843dd6127dfeb"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/fixpoint/wto.hpp",
+     "lines": 592,
+     "sha256": "4fbc42be9edfeb9fe9ed782007fc3c221dd67c9a8cad0eec17459a9b1a5d78f6"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/linear_constraint.hpp",
+     "lines": 683,
+     "sha256": "ee43605a40cc6d1378386729123d34d93bf42378a0b2c8c10b1c8983852e9779"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/linear_expression.hpp",
+     "lines": 632,
+     "sha256": "5328fe252ba64209270b06b6ebd9fe6d19307b2fd2a8c898b70c032304a575a3"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/literal.hpp",
+     "lines": 671,
+     "sha256": "6081ca88f390ad820e7cb348ebef000882b1d3794c8335f0198a897c5fb374a8"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/number.hpp",
+     "lines": 63,
+     "sha256": "be943e52289ed780db9ea62e47f08926839ea41b5669771b3939fdebd8d80ef1"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/number/bound.hpp",
+     "lines": 487,
+     "sha256": "62b996145d1c8adaec068cf2c0734fbf797d1b6ff1c0f7a7837f4b88881240a3"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/number/compatibility.hpp",
+     "lines": 69,
+     "sha256": "cf3f5c7e00b906f5d7464052fede290b2702ef7faeb25025e1f196000d3b70df"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/number/dummy_number.hpp",
+     "lines": 59,
+     "sha256": "48b3c6d91524f59301deeda67d5848d72760d16a0438970ab2c7007c1d3b33a3"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/number/exception.hpp",
+     "lines": 96,
+     "sha256": "1075853aae9f14b43a628c97dea4594826dbad9516393be86081c204b09817be"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/number/machine_int.hpp",
+     "lines": 1804,
+     "sha256": "af433cc118c5b12d45de679ecab7ff44e79a27cd3364cd498b930be7da66f4a5"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/number/q_number.hpp",
+     "lines": 708,
+     "sha256": "b5790c4b6b2d4a654787f56d96aba88a7d20b298ee28e224a9c2f536c9deb211"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/number/signedness.hpp",
+     "lines": 53,
+     "sha256": "6eeeab2b6a586a0fce9532f1c57b328cf2b84cc817de365fd4d268f6da2f81f6"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/number/supported_integral.hpp",
+     "lines": 79,
+     "sha256": "d76837406fc7f64f3b287b62af5fe76afecb247fbeda01b6206f4007f4a54112"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/number/z_number.hpp",
+     "lines": 1239,
+     "sha256": "11b28777cf0b3e916ec4260d89e933508019acc88f24be67337c78a47b0f2385"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/semantic/dumpable.hpp",
+     "lines": 87,
+     "sha256": "76ee63b274f9e74607cd3e57e2d3dfdd9266ca74c7333cd83d9fe4042eb86ae8"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/semantic/graph.hpp",
+     "lines": 138,
+     "sha256": "672ed20b4bd1bf5954ddf7f32d63b9035c6771f3ef3d514289c5f79b9ad4fd38"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/semantic/indexable.hpp",
+     "lines": 102,
+     "sha256": "62d0d0378ee4fcb10cc62ba88a644cf71470ec593040a7806b2e2d092442c5fb"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/semantic/machine_int/variable.hpp",
+     "lines": 89,
+     "sha256": "2023a531ac63f4c16c188738e5e7bb44bcca368e7582a038b411a4be5aa4dbb0"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/semantic/memory/value/cell_factory.hpp",
+     "lines": 111,
+     "sha256": "b05ea4cad24b45b663f7a2bac3ae2dfddc0dd296a5b1e455eca7fab5f3809ec4"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/semantic/memory/value/cell_variable.hpp",
+     "lines": 109,
+     "sha256": "a1e95eeaa8cfcccda69ef7f93974f75182c2669fe66c62b5dd772490206fbb8d"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/semantic/memory_location.hpp",
+     "lines": 86,
+     "sha256": "104025171746f2d2b7a63f9c932850769571406d4265c56d26c1d0e904dce385"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/semantic/scalar/variable.hpp",
+     "lines": 107,
+     "sha256": "fc01d8314c21e953e8bb192c7a79d4be477986589701db99a2839c2f40db82e5"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/semantic/variable.hpp",
+     "lines": 85,
+     "sha256": "9c7c0e23c4f45b97a7a71316277515ec030ed567e6e284b52ba15209e6ccd230"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/support/assert.hpp",
+     "lines": 101,
+     "sha256": "e03ed1c4e9fda41256c84f202fb76cecf2f1aeb4e75a8a8f96b9412c7ca695dc"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/support/cast.hpp",
+     "lines": 231,
+     "sha256": "b6effef791af0724dd157706ebfd44d3e751abf79330a8008c52e3be189b0640"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/support/compiler.hpp",
+     "lines": 109,
+     "sha256": "97b9e567c0a06bb8b3729b1b0d3351373be608de39f0f40055fb78d2746e1e93"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/support/mpl.hpp",
+     "lines": 186,
+     "sha256": "658daf51827144ac3d2d3af3f0b262e4a781a8308d0b265cc8b41b83d9c3430a"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/lifetime.hpp",
+     "lines": 185,
+     "sha256": "ccd40c3eaa05eeb648fa15b376532a06044011674d233120d35520a0f67a612d"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/machine_int/congruence.hpp",
+     "lines": 854,
+     "sha256": "0330538c187084a1b1145224ed3ca363f0a74411c6216633ec07a0a0974b5543"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/machine_int/constant.hpp",
+     "lines": 725,
+     "sha256": "f523022ffa79f1eff13f0d2df172302e3965a56741204bb1c2c989ce46d8e0fa"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/machine_int/interval.hpp",
+     "lines": 977,
+     "sha256": "dcbbf98c7c54bef5e996e753a1dba9839a93a26146a6f65a32630f2d405408ef"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/machine_int/interval_congruence.hpp",
+     "lines": 815,
+     "sha256": "60f5065d519a4f74629018f0fae2b6665457a267c2fec3479e2a0186bbc77063"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/nullity.hpp",
+     "lines": 185,
+     "sha256": "0f6bd8bf960f706e3f00c2a344d6cb487fcbf4f5002a0d397a1f7f2379cf872f"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/numeric/congruence.hpp",
+     "lines": 854,
+     "sha256": "2860804d111a3eb2511176e2c1d64ba2ef7347e9fb596ec721c05352807201dc"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/numeric/constant.hpp",
+     "lines": 549,
+     "sha256": "a758495b1adcb73a9726d758208dac018ebfe8169cce342511bec579f403b51a"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/numeric/gauge.hpp",
+     "lines": 1591,
+     "sha256": "3ebf90597dd3d17d3d6c04e2f236dc2f58937defa3b843f5b7b1586ebf0a3791"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/numeric/interval.hpp",
+     "lines": 815,
+     "sha256": "d7d1909925aac0ae0617932ad5e53b36f4073b4693f0fa448deae96397342579"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/numeric/interval_congruence.hpp",
+     "lines": 579,
+     "sha256": "2df64ed11f14833a48dd6ac13f54a01fc662814492783580b80ba7ea9d1ebe54"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/pointer/pointer.hpp",
+     "lines": 328,
+     "sha256": "42aff65a3f0bc3bf354eddd8e3f8d66e06696c134f646986c4d36104a7ad68ee"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/pointer/pointer_set.hpp",
+     "lines": 244,
+     "sha256": "e5f4c1bc24d258068275c4a53c170bc87fc1fee2c1145a5562974f29f2dcc76d"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/pointer/points_to_set.hpp",
+     "lines": 306,
+     "sha256": "5e2d9eabff783fef6e4b72b05a2e91c137ec5aa0d3ed2b9ace2c51da40be76aa"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/taint.hpp",
+     "lines": 222,
+     "sha256": "1bfb8ebcb155cea178204f252f928c4bd4378d906f70a96a08ecd570d3b0d3eb"
+    },
+    {
+     "file": "IMPLEMENTATION/core/include/ikos/core/value/uninitialized.hpp",
+     "lines": 191,
+     "sha256": "348af2fa824647635333af2d16b7bcf6d08807703cbd9f8f4bec7782a0b8acf8"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/include/ikos/frontend/llvm/import.hpp",
+     "lines": 51,
+     "sha256": "74517da20578c8584bfca3a9997509c5969525205317df0ec00f78793caac9b0"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/include/ikos/frontend/llvm/import/exception.hpp",
+     "lines": 149,
+     "sha256": "bff2f99f0ffcf5d1f78de3660b87d13d2c8c4bdfda9c32dd44c388c587d8ded9"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/include/ikos/frontend/llvm/import/importer.hpp",
+     "lines": 128,
+     "sha256": "54314e36ca04bf18b8f314f2cfcf0fbb164a97a0ad35a365cecc1bac1063c6d6"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/include/ikos/frontend/llvm/import/source_location.hpp",
+     "lines": 126,
+     "sha256": "d2e77b000e5266f4b89d99bcf8f0154b2b595c411d26ef8dacd31ac3cf723e68"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/include/ikos/frontend/llvm/pass.hpp",
+     "lines": 113,
+     "sha256": "92812f685e88812fafcfc69cb3ce2b16d0361d9a1df0b3c73145deac15a918f9"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/ikos_import.cpp",
+     "lines": 297,
+     "sha256": "d67fae37cfbab272f092acfa643c4b072c5afeffb0bf4dd8473f437393dc7aae"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/ikos_pp.cpp",
+     "lines": 581,
+     "sha256": "5404f5819e0f747f986a1f1e8a306b3da6e1477d74e794f486412f364db07b34"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/bundle.cpp",
+     "lines": 454,
+     "sha256": "0dfb12006da0d084bf6c4d40dcee18955e18f6dbe30086b8f714923daee7ebf8"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/bundle.hpp",
+     "lines": 165,
+     "sha256": "5845e764016b08409acf2b9ed8f62ce0d34bf30262671470bb0dcc76753fbf7c"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/constant.cpp",
+     "lines": 606,
+     "sha256": "a63cca4473ab3d1b37ff3ab54b998d157a2ddae3bee4f5e3be14dda1da3ff85b"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/constant.hpp",
+     "lines": 281,
+     "sha256": "0805510fe5406bbb00e6e3ea5ed79fddd9c1998e1dd8b284096c3e095d4c237c"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/data_layout.cpp",
+     "lines": 133,
+     "sha256": "0240c2eb1c100be469c177e7013b1e5031faa8817386d167d7b218e3ed4d02c1"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/data_layout.hpp",
+     "lines": 61,
+     "sha256": "d0d1b2d46b4966d9af9d71ce4c55260a791a490b11bce3357dcf9575174e0f25"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/exception.cpp",
+     "lines": 64,
+     "sha256": "303f33f543dae63faededba6089d0fda4b300442146b6087b8b5296043ddad51"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/function.cpp",
+     "lines": 2929,
+     "sha256": "e1cd6c14b2763a8299d0ff032ac1060dbba7881c89bd2ce2e3a4584db5d81dee"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/function.hpp",
+     "lines": 557,
+     "sha256": "8a77367f5810094f1d5158bf5d00e0e0f3c48c606da17705975dcfa88cc1ef80"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/import_context.hpp",
+     "lines": 142,
+     "sha256": "8aab122e76d107e66c5a476e1225d1129449277bfdf442b2ea48c632be25f2b4"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/importer.cpp",
+     "lines": 134,
+     "sha256": "b38a48322682126b5a456f271da0a29bc82641d4f094735ff52c532735d827ba"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/library_function.cpp",
+     "lines": 287,
+     "sha256": "31bc77d60b421c8de9c70aac4d2d4227c486a66855fabfd1615e987945383880"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/library_function.hpp",
+     "lines": 95,
+     "sha256": "ebd2e0af7c1769ffd4f3e7ab63b12eeee2cb761d2b98744198aae1c4cda3510e"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/source_location.cpp",
+     "lines": 173,
+     "sha256": "8c190d494300014a68a970f54d4715a297d5bf5d3b9ca4094f808319bf87e941"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/type.cpp",
+     "lines": 2410,
+     "sha256": "a1c9075e1299537645a103a35cecb6c9b664076076103a440e33eb02de52cedb"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/import/type.hpp",
+     "lines": 551,
+     "sha256": "6425a1bd834fb46ac0fcb68d3d5a8964d449f57cf7c8b5272ef82f8ed64ea888"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/pass/initialize.cpp",
+     "lines": 55,
+     "sha256": "e556b67cbf7a26128bdc83568b600234fc8ef886e01d586bb0cfe545dd2b2834"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/pass/lower_cpp_allocation_variants.cpp",
+     "lines": 198,
+     "sha256": "75ef8bb4a475c690a548a053a056bd14ef11880a1a98510e26d5d8d755f66159"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/pass/lower_cst_expr.cpp",
+     "lines": 173,
+     "sha256": "fd09f590e2b28cc8e65c14f064365b3cf32a7a831f0777bee102ede8b3423377"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/pass/lower_select.cpp",
+     "lines": 178,
+     "sha256": "81f2cb82dfc5a2eb4a077b0c669cf2d03a54fcbe2523f2210af7249fb038ba77"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/pass/mark_internal_inline.cpp",
+     "lines": 88,
+     "sha256": "5dc9919cc93bcca633bc4b9c983e4d649fe37f0457c98120df092f4e2d8e272d"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/pass/model_std_thread.cpp",
+     "lines": 234,
+     "sha256": "995228a5ebdaa6c3b4e4fc650183c1142fe5ee506e0bdaec7c5126167c8abdf2"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/pass/name_values.cpp",
+     "lines": 125,
+     "sha256": "c24468bc65572d1558c7ca117ada8fa6eb4cd91e98f29e5bbe5737b0f9e9cb61"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/pass/remove_printf_calls.cpp",
+     "lines": 123,
+     "sha256": "ded08209cdf502f75a7d7de24b02d271b57f2d7afdde8f4c6d640ed52292bcd5"
+    },
+    {
+     "file": "IMPLEMENTATION/frontend/llvm/src/pass/remove_unreachable_blocks.cpp",
+     "lines": 80,
+     "sha256": "a674bf2bf2ac2aa7303071cc06ca5e5e3a34f0817c4a6f327006ed2f922e5af6"
+    }
+   ],
+   "skipped_binary": 0
+  },
+  {
+   "name": "DOCUMENTATION",
+   "role": "target",
+   "source": "https://github.com/alternative-intelligence-cp/nikos",
+   "commit": "2f8e3c1685c03d5036bef537f9706d70b48e1de1",
+   "files": [
+    {
+     "file": "DOCUMENTATION/README.md",
+     "lines": 265,
+     "sha256": "aab91c7481de5409f23a63dd018ca3aff737471341e442a6571e9d6a32ebea20"
+    },
+    {
+     "file": "DOCUMENTATION/TROUBLESHOOTING.md",
+     "lines": 136,
+     "sha256": "e2c7a8e5fac30040bd72600c02435f34198a965b3c3b8fb2e5b2eef240f61f27"
+    },
+    {
+     "file": "DOCUMENTATION/doc/LLVM20_AR_CHANGES.md",
+     "lines": 94,
+     "sha256": "dd0fc50a8005d66032c0f0647b626c75c14db64fa325281c06d4bbdf1b595a3a"
+    },
+    {
+     "file": "DOCUMENTATION/doc/OVERVIEW.md",
+     "lines": 182,
+     "sha256": "afe03193502ab5f5f384583f0999f398757f8e568630ba507540c04decaaf8ee"
+    },
+    {
+     "file": "DOCUMENTATION/doc/USAGE.md",
+     "lines": 464,
+     "sha256": "58d082822adab9532ad1cc427e8c4dca2d2a3b3110373aeef6011ebecff7f7bc"
+    }
+   ],
+   "skipped_binary": 0
+  }
+ ],
+ "corpus_bytes": 5360634,
+ "corpus_sha256": "07244cf24de4e3151eda90b204a6645db486e631f0d6d1656598bc2010fdef39",
+ "est_tokens": 1701789,
+ "plants": 0
+}

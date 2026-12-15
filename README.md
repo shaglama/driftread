@@ -124,6 +124,27 @@ We tested every finding on a build of the same code and on V8 ([CHECKED](results
 
 So on code, as on docs, driftread is a precise second reader, not a replacement for a full review. A single request did find something five full reads missed.
 
+### Docs against C++: a static analyzer's manual against its own source (2026-12-15)
+
+[NIKOS](https://github.com/alternative-intelligence-cp/nikos) is our LLVM 20 port of NASA's IKOS static analyzer.
+- **The corpus** (`examples/nikos/corpus.toml`): 1.54M tokens. The C++ source of v2.5.2 is the authority, and the user documentation is under review.
+- **The answer key:** one known overclaim. The manual says calls to library functions make all memory reachable from their pointer arguments unknown; the code does less. It was confirmed by the project's own review that morning, and never shown to the model.
+
+| run | effort | time | output tokens | findings | true |
+|---|---|---:|---:|---:|---:|
+| 1 | low | 5.0 min | 20,566 | 3 | 3 |
+| 2 | low | 16.7 min | 64,338 | 7 | 7 |
+| 3 | low | 15.3 min | 74,395 | 9 | 9 |
+
+**The checks:** the 19 cited findings make 10 distinct claims. We checked every one against the source ([CHECKED](results/nikos-2026-12-15-CHECKED.md)).
+- **No false claims.**
+- **The known overclaim** was found by one run of three.
+- **Five more real contradictions** that our own reviews hadn't listed. For example, the manual says fortified `__memcpy_chk` calls aren't modeled (they are), and that reassigning a moved-from object clears its mark (nothing ever clears it).
+- **One of the five is a bug in the code:** `--inline-all` doesn't inline ordinary functions. We confirmed it by running the tool.
+- **Four minor or wording items.**
+
+**What the runs say:** the same three contradictions came up in every run, but the known one came up in only one. Run it more than once, then check what it finds: it reads widely, and it misses things at random.
+
 ### Earlier measurements (December 2026, smaller cuts, same three original plants)
 
 | corpus | model | plants found | false claims | cost |

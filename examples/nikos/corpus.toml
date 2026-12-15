@@ -1,0 +1,29 @@
+# NIKOS (an LLVM 20 port of NASA's IKOS static analyzer, in C++) against its own documentation.
+# The implementation is the authority: it decides what the tool does; the docs are under review.
+# The answer key is natural, not planted: the project's own review (2026-12-15) confirmed that
+# doc/USAGE.md l.276-278 and l.452-457 claim unknown calls may modify "the memory reachable from
+# their pointer arguments", while the code forgets only one level. That finding was never in the corpus.
+# The git path is a local clone of the public repository; the commit is the released tag v2.5.2.
+title = "NIKOS static analyzer: its documentation against its implementation"
+intro = "You are reviewing the user documentation of NIKOS, a sound static analyzer for C and C++ (an LLVM 20 port of NASA's IKOS, based on abstract interpretation), against its own source code."
+max_findings = 30
+task = """TASK: find every claim in the UNDER REVIEW set (DOCUMENTATION) that the AUTHORITY set (IMPLEMENTATION) contradicts: a statement about what the analyzer checks, assumes, models, refuses or reports, about its options, defaults, outputs or exit codes, or about how it treats code it cannot see (library calls, external functions, globals, pointers passed out), that the source code does not do as stated. Claims of soundness and of what is modeled matter most: a doc that promises more than the code does is the most serious kind. Ignore style, typos, missing documentation and anything the code doesn't settle. In "target_quote" quote the exact doc line; in "authority_quote" quote the exact code line that shows the contradiction; in "what" say what the code actually does."""
+
+[[section]]
+name = "IMPLEMENTATION"
+role = "authority"
+describe = "the analyzer's C++ source at tag v2.5.2: analyzer/ (the checks, the value analysis, the driver), ar/ (the abstract representation and the intrinsic models), frontend/llvm/ (the LLVM 20 translation) and core/include (the abstract domains). Tests are left out."
+git = "nikos"
+commit = "v2.5.2"
+paths = ["analyzer/include", "analyzer/src", "analyzer/python", "analyzer/script", "ar/include", "ar/src", "frontend/llvm/include", "frontend/llvm/src", "core/include"]
+include = ["*.cpp", "*.hpp", "*.h", "*.py"]
+url = "https://github.com/alternative-intelligence-cp/nikos"
+
+[[section]]
+name = "DOCUMENTATION"
+role = "target"
+describe = "the user documentation at tag v2.5.2: README, doc/USAGE.md, doc/OVERVIEW.md, TROUBLESHOOTING.md and doc/LLVM20_AR_CHANGES.md."
+git = "nikos"
+commit = "v2.5.2"
+paths = ["README.md", "doc/USAGE.md", "doc/OVERVIEW.md", "TROUBLESHOOTING.md", "doc/LLVM20_AR_CHANGES.md"]
+url = "https://github.com/alternative-intelligence-cp/nikos"
