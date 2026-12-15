@@ -10,6 +10,7 @@ Subcommands (python 3.11+, standard library only):
   check  DIR                                     verify every quote; writes DIR/report.md and DIR/findings.json
   score  DIR                                     with planted faults: which were found (reads DIR/key.json)
   merge  OUT DIR...                              union the checked findings of several runs on one corpus
+  all    CONFIG [--plants P] [--out DIR] [--effort E] [--max-tokens N]   build, run, check (and score) in one go
 
 The API key is read from $SUBQ_API_KEY, or from the file named by $SUBQ_KEY_FILE. It is never printed
 or written to any file.
@@ -23,6 +24,9 @@ BYTES_PER_TOKEN = 3.15   # measured: the example corpus, 11,386,000 bytes = 3,61
 ROLES = ('authority', 'reference', 'target')
 NEAR = 50                # a quote found within this many lines of the cited line counts as cited
 MIN_QUOTE = 12           # a quote shorter than this (after normalising) proves nothing
+PRICE_IN, PRICE_OUT = 0.10, 0.50   # Savant list prices, US$ per million tokens (input, output), 12-2026
+WINDOW = 4_000_000       # Savant's context: prompt plus output must fit
+SERVER_CAP = 1800        # seconds: SubQ ends a request at 30 minutes, silently (measured 12-14, twice at 1800.4 s)
 
 
 def die(msg):
@@ -186,6 +190,24 @@ def build(args):
     print(f"{out_dir}: {nfiles} files, {manifest['corpus_bytes']:,} bytes, about {manifest['est_tokens']:,} tokens"
           + (f", {len(key)} PLANTED faults (key in key.json, never sent; this corpus is for measuring, "
              "not for a real review)" if key else ''))
+    print(_estimate(manifest['est_tokens']))
+    return out_dir
+
+
+def _estimate(tokens):
+    """What a run of this corpus will cost and whether it fits, before anything is sent."""
+    cin = tokens / 1e6 * PRICE_IN
+    hi = 120_000 / 1e6 * PRICE_OUT   # the most output we measured at low effort, on 3.6M tokens (57K to 108K)
+    msg = (f"estimate: input about ${cin:.2f} at list price (${PRICE_IN:.2f}/M); output depends on how long the "
+           f"model reasons, at most about ${hi:.2f} at low effort in our runs; so at most about ${cin + hi:.2f} "
+           "a run. Savant's own token count is the real one.")
+    if tokens > WINDOW - 200_000:
+        msg += (f"\nWARNING: about {tokens:,} tokens leaves under 200K of the {WINDOW:,}-token window for the "
+                "answer and its reasoning. Trim the corpus.")
+    elif tokens > 2_500_000:
+        msg += (f"\nnote: at this size a reading takes about 12 to 27 minutes, and SubQ ends any request at "
+                f"{SERVER_CAP // 60} minutes. In our runs at 3.6M tokens only low effort finished reliably.")
+    return msg
 
 
 # ---------------------------------------------------------------- run
@@ -257,10 +279,29 @@ def run(args):
     u = usage or {}
     print(f"{meta['model']}: {meta['seconds']} s, finish {finish}, [DONE] {'seen' if done else 'MISSING'}, "
           f"prompt {u.get('prompt_tokens')}, output {u.get('completion_tokens')}" + (f'; {error}' if error else ''))
-    if finish == 'length' and not answer.strip():
-        print('no answer: the reasoning used all the output room. Re-run without --max-tokens, or higher.')
-    if error:
+    why = _diagnose(meta, answer)
+    if why:
+        print(why)
+        meta['diagnosis'] = why
+        _write_json(os.path.join(out, 'meta.json'), meta)
+    if error or why:
         sys.exit(1)
+
+
+def _diagnose(meta, answer):
+    """Say plainly why a run gave no usable answer; None when it ended normally."""
+    if meta.get('error'):
+        return None   # already printed
+    if meta.get('finish_reason') == 'length' and not answer.strip():
+        return 'no answer: the reasoning used all the output room. Re-run without --max-tokens, or higher.'
+    if not meta.get('done_seen') and not meta.get('finish_reason'):
+        secs = meta.get('seconds') or 0
+        if secs >= SERVER_CAP - 5:
+            return (f'CUT: the stream ended after {secs} s with no finish reason, no [DONE] and no error. That is '
+                    f"SubQ's {SERVER_CAP // 60}-minute limit per request. Use a lower effort, or a smaller corpus.")
+        return (f'CUT: the stream ended after {secs} s with no finish reason and no [DONE]. The answer, if any, '
+                'is incomplete; run it again.')
+    return None
 
 
 # ---------------------------------------------------------------- check
@@ -539,6 +580,15 @@ def merge(args):
     print(f'{len(flat)} distinct findings from {len(args.dirs)} runs; report.md written')
 
 
+def all_(args):
+    """build, run, check and (with plants) score, stopping at the first step that fails."""
+    args.dir = build(args)
+    run(args)
+    check(args)
+    if args.plants:
+        score(args)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -549,8 +599,11 @@ def main():
     c = sub.add_parser('check'); c.add_argument('dir')
     s = sub.add_parser('score'); s.add_argument('dir')
     m = sub.add_parser('merge'); m.add_argument('out'); m.add_argument('dirs', nargs='+')
+    al = sub.add_parser('all'); al.add_argument('config'); al.add_argument('--plants'); al.add_argument('--out')
+    al.add_argument('--effort', default='low', choices=['low', 'high', 'max'])
+    al.add_argument('--max-tokens', type=int, default=None)
     a = ap.parse_args()
-    {'build': build, 'run': run, 'check': check, 'score': score, 'merge': merge}[a.cmd](a)
+    {'build': build, 'run': run, 'check': check, 'score': score, 'merge': merge, 'all': all_}[a.cmd](a)
 
 
 if __name__ == '__main__':

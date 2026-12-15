@@ -1,0 +1,15 @@
+# A one-minute example: a five-line spec, a six-line guide with one real drift (the NAK line), and one planted fault.
+# python3 driftread.py all examples/widget/corpus.toml --plants examples/widget/plants.toml --out runs/widget
+title = "Widget guide vs. the widget protocol"
+intro = "You are reviewing a short user guide against the protocol specification it describes."
+max_findings = 10
+[[section]]
+name = "SPEC"
+role = "authority"
+describe = "the protocol specification."
+dir = "spec"
+[[section]]
+name = "GUIDE"
+role = "target"
+describe = "the user guide."
+dir = "docs"

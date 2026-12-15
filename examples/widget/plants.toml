@@ -1,0 +1,5 @@
+[[plant]]
+file = "GUIDE/GUIDE.md"
+find = "Payloads can be up to 1024 bytes long."
+replace = "Payloads can be up to 4096 bytes long."
+note = "the spec's maximum is 1024"

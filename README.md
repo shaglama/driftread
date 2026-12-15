@@ -12,12 +12,24 @@ Each reading is one Savant request (`subq-savant-1.4`, streamed; low reasoning e
 
 ## Use
 
+**Try it in a minute.** `examples/widget` is a five-line spec and a six-line guide, with one real contradiction and one planted fault:
+
 ```sh
 export SUBQ_API_KEY=...            # or SUBQ_KEY_FILE=/path/to/a/file/holding/it
-python3 driftread.py build examples/nitpick/corpus.toml --out run1
+python3 driftread.py all examples/widget/corpus.toml --plants examples/widget/plants.toml --out runs/widget
+```
+
+`all` builds the corpus, prints what a run will cost before anything is sent, runs the one request, checks every quote and, with plants, scores them. On this example a run takes 5 to 10 seconds. In both of our runs it found both: the planted payload limit, and the guide's NAK reply, which the spec forbids. The report is `runs/widget/report.md`.
+
+**The steps one at a time,** for a large corpus:
+
+```sh
+python3 driftread.py build examples/nitpick/corpus.toml --out run1   # prints the size and the cost estimate
 python3 driftread.py run   run1                 # one request; about 15 to 30 minutes at this size
 python3 driftread.py check run1                 # writes run1/report.md and run1/findings.json
 ```
+
+At 3.6M tokens, `build` estimates about $0.36 of input and at most about $0.42 a run at list price.
 
 **Several runs, merged.** Runs vary, so two or three runs can find more than one. Build the corpus once, copy `corpus.md` and `manifest.json` into a folder per run, then run and check each one, and finally:
 
@@ -74,6 +86,25 @@ Twice the spec line was wrong: off by 9,000 in run 1 (the quote is in DECISIONS.
 
 Everything is in `results/`, one folder per run plus the merge. Each holds the report, the parsed findings with their checks, the raw answer and run metadata (`out/`), the key and the manifest. The 11 MB corpus isn't included. To re-check a run, clone the two repos at the commits named, run `build` with the plants, and copy `corpus.md` into the folder. The manifest gives every file's sha256 and the corpus's (`a9febdfb…`), so you can confirm the rebuild is byte for byte the one the model read.
 
+### Using it for real: a newer compiler, no plants (2026-12-14)
+
+Two days later we used driftread for what it's for: the same tutorial (`a88547c`) against the compiler's newer main (`4d4da390`), with nothing planted, 3,644,085 tokens per request, three low-effort runs.
+
+| run | time | output tokens | findings | quotes that check |
+|---|---:|---:|---:|---|
+| 1 | 25.4 min | 107,641 | 0 | |
+| 2 | 21.3 min | 91,473 | 1 | 0 of 1 |
+| 3 | 26.4 min | 107,180 | 3 | 3 of 3 |
+
+We tested each of the four findings against the compiler, with a small program and a control for each:
+- **Two were false.** The tutorial was right: the compiler accepts and refuses exactly what the tutorial says.
+- **One was a nit.** It is true only for a case the tutorial doesn't show.
+- **One was invented.** It quoted a "macro" line from a page that never mentions macros. **`check` flagged it before anyone read it.** This is what the quote check is for.
+
+**So: no real drift found, and the one invented claim was stopped by `check` before anyone spent time on it.** A planted control on the same corpus found 2 of the 4 plants, as two of the contest's three single low-effort runs did. Three clean runs make missed drift unlikely, not impossible.
+
+Two longer readings of the same corpus, at max and at high effort, gave **no answer at all**. Both were cut at exactly 1,800.4 s (see "What it doesn't do").
+
 ### Earlier measurements (December 2026, smaller cuts, same three original plants)
 
 | corpus | model | plants found | false claims | cost |
@@ -92,7 +123,8 @@ One run each, so read them as signs, not rates. Costs are list prices: Savant at
 
 - **A finding that cites correctly isn't proven.** `check` confirms three things: both quotes exist in the corpus, each is within 50 lines of the line given, and each sits in the right kind of section (the docs quote in a target, the spec quote in an authority). Quotes shorter than 12 characters don't count. Quotes are matched with Unicode dashes, curly quotes and whitespace normalised; a match that needs backticks or emphasis ignored is marked `loose`. Whether the docs or the spec is wrong still takes a person or a test. For Nitpick we compile a small program for each finding.
 - **Runs vary.** The reasoning length varies run to run. If you cap `--max-tokens` too low, a run can end with all of its output spent on reasoning and no answer (`finish_reason: "length"`). Leave the cap off, as SubQ advises, or set it high.
-- **The whole corpus must fit:** prompt plus output, within 4M tokens. `build` prints an estimate (bytes ÷ 3.15, measured on this corpus). Savant's own count is the real one.
+- **The whole corpus must fit:** prompt plus output, within 4M tokens. `build` prints an estimate (bytes ÷ 3.15, measured on this corpus) and warns when under 200K tokens would be left for the answer. Savant's own count is the real one.
+- **One request may run at most 30 minutes.** SubQ ends a longer request silently: no error and no finish reason, the stream just stops. At 3.6M tokens, low effort took 12 to 27 minutes. The one max-effort run that finished took 27.3 minutes, and two later max and high runs were cut at 1,800.4 s with no answer. `run` now recognises the cut and says so, instead of leaving an empty answer to puzzle over. **On a large corpus, use low effort and merge several runs**, or trim the corpus before asking for more effort.
 - **It reports contradictions, not omissions or style.** That's by design: those need a different reviewer.
 - **It's one reader.** For anything important we still use a second reader from a different model family, and the checks above.
 
