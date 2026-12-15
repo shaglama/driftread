@@ -1,0 +1,23 @@
+{
+ "model": "subq-savant-1.4",
+ "effort": "low",
+ "max_tokens": null,
+ "usage": {
+  "prompt_tokens": 1370607,
+  "completion_tokens": 48111,
+  "total_tokens": 1418718,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 47661
+  }
+ },
+ "seconds": 701.6,
+ "finish_reason": "stop",
+ "done_seen": true,
+ "events": 15251,
+ "reasoning_chars": 209202,
+ "corpus_sha256": "44d167f7f7273db3e921e0713278c92da14850e447b762466a8af9a9d90ec320",
+ "error": null
+}

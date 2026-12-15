@@ -2,3 +2,7 @@ runs/
 examples/nitpick/nitpick/
 examples/nitpick/nitpick-docs/
 __pycache__/
+examples/nitwasm/spec
+examples/nitwasm/exception-handling
+examples/nitwasm/nitpick
+examples/nitwasm/nitwasm

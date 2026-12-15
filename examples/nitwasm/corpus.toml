@@ -1,0 +1,53 @@
+# nitwasm, a WebAssembly interpreter written in Nitpick, against the WebAssembly specification.
+# The answer key is natural, not planted: the 22 faults the final review of 2026-12-14 confirmed
+# against V8 (nitwasm README, "Found in the final review"), found by Claude and never shown to Savant.
+# The interpreter is taken at 38d7cc3, the last commit before those faults were listed in its README,
+# because the task tells the model to skip whatever the README already lists.
+# The git paths are local clones: spec, exception-handling, nitpick, nitwasm.
+title = "A WebAssembly interpreter written in Nitpick, against the WebAssembly specification"
+intro = """You are reviewing a WebAssembly interpreter written in Nitpick, a young systems programming language, against the WebAssembly specification. The interpreter claims Wasm 1.0 by default and, under --post, sign-extension, saturating float-to-int, bulk memory and tables, multi-value, reference types, SIMD, the LEGACY exception-handling proposal (try/catch/delegate/rethrow, not try_table), and GC. It also has a text-format parser that claims only a subset (its NOTES.md lists what is out)."""
+max_findings = 30
+task = """TASK: find every DEFECT in the interpreter under review (INTERPRETER): a place where its code does something the AUTHORITY sets (WASM_SPEC, WASM_EH_LEGACY) forbid or do not allow, for a feature the interpreter claims. The kinds that matter most, in order:
+1. VALIDATION it skips or gets wrong: the interpreter accepts a module the spec says is invalid or malformed (a type rule, an index bound, a limit, a section order, an encoding rule, a LEB128 length, a UTF-8 name), or refuses a valid one.
+2. EXECUTION results that differ from the spec: a wrong value (integer, float, NaN, rounding, sign, lane), a missing trap, a trap where none belongs, a wrong order of evaluation or effects, wrong behaviour at a boundary (an address at the end of memory, an offset that overflows, a table or memory grow at its maximum).
+3. Resource bounds a hostile module could abuse (unbounded allocation, quadratic work, unbounded recursion in the interpreter itself).
+4. A claim in NOTES.md, ISSUES.md or PLAN.md that the code contradicts.
+Use NITPICK_SPEC only to read what the Nitpick code means. Ignore style, naming, missing features the interpreter does not claim, and the text parser's stated gaps. Do NOT report anything the interpreter's README lists under "Known issues", the text parser's stated subset, or the features README lists as "Not yet". README.md replaces the NOTES.md, ISSUES.md and PLAN.md named in item 4. Report only real defects. If a rule depends on behaviour the AUTHORITY doesn't settle, don't report it. In "target_quote" quote the exact code line; in "authority_quote" quote the spec line that the code breaks; in "what" say what input shows the defect."""
+
+[[section]]
+name = "WASM_SPEC"
+role = "authority"
+describe = """the WebAssembly core specification (WebAssembly/spec, document/core, reStructuredText), covering Wasm 3.0 including GC, SIMD, multi-value, reference types and bulk memory."""
+git = "spec"
+commit = "c92c47aa986f7e88a1bf355a17aaeeaa401f23ca"
+paths = ["document/core"]
+include = ["*.rst"]
+url = "https://github.com/WebAssembly/spec"
+
+[[section]]
+name = "WASM_EH_LEGACY"
+role = "authority"
+describe = """the legacy exception-handling proposal (try, catch, catch_all, delegate, throw, rethrow), the version the interpreter implements."""
+git = "exception-handling"
+commit = "af287a73d8f3bf7ea216c10592f9e350b947c4f2"
+paths = ["document/legacy/exceptions/core", "proposals/exception-handling/legacy"]
+include = ["*.rst", "*.md"]
+url = "https://github.com/WebAssembly/exception-handling"
+
+[[section]]
+name = "NITPICK_SPEC"
+role = "reference"
+describe = """the Nitpick language specification at the compiler commit the interpreter was built with, for reading the code only."""
+git = "nitpick"
+commit = "2db9ee08"
+paths = ["meta/specs"]
+url = "https://github.com/alternative-intelligence-cp/nitpick"
+
+[[section]]
+name = "INTERPRETER"
+role = "target"
+describe = """the interpreter's source at commit 38d7cc3, after the first review and the whole fix round (packages A1 to R), before the final review of 2026-12-14 (decode.npk: the binary decoder and validator; exec.npk: execution, linking, the GC heap, exceptions; vectors.npk: SIMD; text.npk: the text parser; wasm.npk: the driver), its README (what it claims, its test results and its KNOWN ISSUES), its test runner run_core.py, and tests/repro.py with tests/README.md (the fixed findings' checks)."""
+git = "nitwasm"
+commit = "38d7cc3"
+paths = ["README.md", "decode.npk", "exec.npk", "run_core.py", "tests/README.md", "tests/repro.py", "text.npk", "vectors.npk", "wasm.npk"]
+url = "https://github.com/shaglama/nitwasm"

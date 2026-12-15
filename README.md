@@ -105,6 +105,25 @@ We tested each of the four findings against the compiler, with a small program a
 
 Two longer readings of the same corpus, at max and at high effort, gave **no answer at all**. Both were cut at exactly 1,800.4 s (see "What it doesn't do").
 
+### A harder test: a WebAssembly interpreter against the WebAssembly spec, with a natural answer key (2026-12-15)
+
+[nitwasm](https://github.com/shaglama/nitwasm) is a WebAssembly interpreter written in Nitpick (about 13,200 lines).
+- **The corpus** (`examples/nitwasm/corpus.toml`): 1.37M tokens. The authority is the WebAssembly core spec and the legacy exception proposal; Nitpick's spec is reference; the interpreter's source is under review. The task is "find every place the code breaks the spec".
+- **No plants.** The day before, a final review of nitwasm by five Claude reads had found 22 faults, each confirmed against V8. They make a natural answer key: real bugs, never shown to the model. We ran driftread on the last commit before those 22 were listed in nitwasm's README.
+
+| run | effort | time | output tokens | findings | true |
+|---|---|---:|---:|---:|---:|
+| 1 | low | 11.7 min | 48,111 | 2 | 2 |
+| 2 | high | 23.5 min | 95,984 | 2 | 2 |
+| 3 | low | 11.7 min | 42,776 | 1 | 1 |
+
+We tested every finding on a build of the same code and on V8 ([CHECKED](results/nitwasm-2026-12-15-CHECKED.md)):
+- **No false claims.** One finding gave a wrong example for a real class of fault.
+- **Low recall against the key.** Only 2 of the 22 were found (a `funcref` value type accepted in Wasm 1.0 mode, and `array.new_data` without the DataCount section), plus one item from the review's longer list (a global reading a later global).
+- **One real fault the five Claude reads missed:** a table's initialiser may read a defined global. V8 refuses that module; nitwasm ran it. It is now nitwasm's known issue A23, credited to Savant.
+
+So on code, as on docs, driftread is a precise second reader, not a replacement for a full review. A single request did find something five full reads missed.
+
 ### Earlier measurements (December 2026, smaller cuts, same three original plants)
 
 | corpus | model | plants found | false claims | cost |

@@ -1,0 +1,490 @@
+{
+ "title": "A WebAssembly interpreter written in Nitpick, against the WebAssembly specification",
+ "sections": [
+  {
+   "name": "WASM_SPEC",
+   "role": "authority",
+   "source": "https://github.com/WebAssembly/spec",
+   "commit": "c92c47aa986f7e88a1bf355a17aaeeaa401f23ca",
+   "files": [
+    {
+     "file": "WASM_SPEC/document/core/appendix/algorithm.rst",
+     "lines": 472,
+     "sha256": "ede88ec6c2c5bcb060f95c6ebcd53a7273aa9e29a50b2468ff0ff6af3544bfce"
+    },
+    {
+     "file": "WASM_SPEC/document/core/appendix/changes.rst",
+     "lines": 689,
+     "sha256": "2b4e5bad052db22211e8e343658dac631db587602362d4f194bd7b27dd968fe9"
+    },
+    {
+     "file": "WASM_SPEC/document/core/appendix/custom.rst",
+     "lines": 444,
+     "sha256": "5ced9df95479eea56b2e7eae05b40f9d1cb12cd3306536f03e94837c8b90371c"
+    },
+    {
+     "file": "WASM_SPEC/document/core/appendix/embedding.rst",
+     "lines": 824,
+     "sha256": "018c0fca95adad0ca5f17bdbc4fb019e2e9e050eeac07319a643a4fefd837f9e"
+    },
+    {
+     "file": "WASM_SPEC/document/core/appendix/implementation.rst",
+     "lines": 157,
+     "sha256": "fd4c13c85d0e8d444684f02c49353c33bc9565af3fa765a89a64e9ae67be0f92"
+    },
+    {
+     "file": "WASM_SPEC/document/core/appendix/index-rules.rst",
+     "lines": 164,
+     "sha256": "7f6f11dc84de97e56828666dda00878e6fe0dd2f8ee27864eaf9f40533ccd9e9"
+    },
+    {
+     "file": "WASM_SPEC/document/core/appendix/index-types.rst",
+     "lines": 49,
+     "sha256": "684ba0d8cc4b44eff548e45d847a6e48fc775187126c37d54a28d8e4265bc6a9"
+    },
+    {
+     "file": "WASM_SPEC/document/core/appendix/index.rst",
+     "lines": 19,
+     "sha256": "76619ad4128a43de74aa34452866782d96b19b70b2a775c70bff0cee3d8db878"
+    },
+    {
+     "file": "WASM_SPEC/document/core/appendix/profiles.rst",
+     "lines": 131,
+     "sha256": "6e15e157a7655c876eb2faad8d8217969967351aa80b61f3bb51f1464bfeea0c"
+    },
+    {
+     "file": "WASM_SPEC/document/core/appendix/properties.rst",
+     "lines": 1578,
+     "sha256": "880e270dadfb074f8055fcab8c96e003e6b726dd8fbd5122c37d128c9d0b7e68"
+    },
+    {
+     "file": "WASM_SPEC/document/core/binary/conventions.rst",
+     "lines": 108,
+     "sha256": "44ade4028ad9044bf7efaf095264c10b1c3a974645e78f8e6b759d0a1d44324b"
+    },
+    {
+     "file": "WASM_SPEC/document/core/binary/index.rst",
+     "lines": 13,
+     "sha256": "73b0ff7b862f6a8f33d619f4325566cc191ac735138df1cc873f09e0db0d8019"
+    },
+    {
+     "file": "WASM_SPEC/document/core/binary/instructions.rst",
+     "lines": 411,
+     "sha256": "95bc335c71a94bbb407de4abb31d073c8b8b9b838b308c35fbc1f19e8ae053d6"
+    },
+    {
+     "file": "WASM_SPEC/document/core/binary/modules.rst",
+     "lines": 409,
+     "sha256": "d0f17c145d460cc69ebba265204c8e1d0103fe9fb1108b6a18c66882ebe8c047"
+    },
+    {
+     "file": "WASM_SPEC/document/core/binary/types.rst",
+     "lines": 210,
+     "sha256": "663b471c9a44e7c90b4f15385a514ca13ef00f0467d52e25789f3cb2b5cdb022"
+    },
+    {
+     "file": "WASM_SPEC/document/core/binary/values.rst",
+     "lines": 92,
+     "sha256": "fbc218e4ef45bd959d4f39baf7843d37bb93f497d9bdd966675284655b8f52a0"
+    },
+    {
+     "file": "WASM_SPEC/document/core/exec/conventions.rst",
+     "lines": 127,
+     "sha256": "631ecd8ac12b50423b69c88c37667d40e282213623231f8d388fc0b5aabfeb5b"
+    },
+    {
+     "file": "WASM_SPEC/document/core/exec/index.rst",
+     "lines": 15,
+     "sha256": "23ee31ef4e1587c8da7a4e39c20a8eae45cccea475bcb45314992d47f1a5e7ea"
+    },
+    {
+     "file": "WASM_SPEC/document/core/exec/instructions.rst",
+     "lines": 1199,
+     "sha256": "5c4fd562e6b820ca78cac918bd4162d2b36492b21ce40d30da522a9874d2fccd"
+    },
+    {
+     "file": "WASM_SPEC/document/core/exec/modules.rst",
+     "lines": 242,
+     "sha256": "276b586c10da34e08b5a32a8de5998d2eb33ecebad7cc2165797e0115492113a"
+    },
+    {
+     "file": "WASM_SPEC/document/core/exec/numerics.rst",
+     "lines": 2594,
+     "sha256": "2ffcc32ba3ebdf802abcf289439d754a35930c8a4610e1506b20c6aa6753115b"
+    },
+    {
+     "file": "WASM_SPEC/document/core/exec/runtime.rst",
+     "lines": 678,
+     "sha256": "0c3399e0b4ef7deefdcbcc32e2b80058646841d1a8700643fa8a1b268f08eeee"
+    },
+    {
+     "file": "WASM_SPEC/document/core/exec/types.rst",
+     "lines": 30,
+     "sha256": "d8355bacd7a39a53fff3a02dc6271889df9e189730468d323280ae4dc73dc791"
+    },
+    {
+     "file": "WASM_SPEC/document/core/exec/values.rst",
+     "lines": 196,
+     "sha256": "f8329cc9c4c2072780ff9713139446207b6cb5bcfd23c2fba06f312cdb23b0fe"
+    },
+    {
+     "file": "WASM_SPEC/document/core/index.rst",
+     "lines": 42,
+     "sha256": "0f511508b90c68f5e749c0f41ccf8a17e22488b33112cd6000b87a61c7376adc"
+    },
+    {
+     "file": "WASM_SPEC/document/core/intro/index.rst",
+     "lines": 10,
+     "sha256": "6cf5495738dc69ffcbcbbd64240cad0a0047c2319222e3f2eb26b1932d2ff405"
+    },
+    {
+     "file": "WASM_SPEC/document/core/intro/introduction.rst",
+     "lines": 111,
+     "sha256": "7d336d3630a34bdf429c7a27e5bdda47cc52be3a3ed882d758921c7c099c04da"
+    },
+    {
+     "file": "WASM_SPEC/document/core/intro/overview.rst",
+     "lines": 150,
+     "sha256": "f8ad43a42cfb7b9a9acb2e2a0ad5b6c60a0a8b545e1baf44557745796d07f959"
+    },
+    {
+     "file": "WASM_SPEC/document/core/syntax/conventions.rst",
+     "lines": 149,
+     "sha256": "7703140881751eef5ec3aaed64c913045b65c3381d651bf0f1da5b53c6ff2083"
+    },
+    {
+     "file": "WASM_SPEC/document/core/syntax/index.rst",
+     "lines": 13,
+     "sha256": "48e8ec2605a111be9e26fdfbfd3528347050215618338da33e7d701138eeafca"
+    },
+    {
+     "file": "WASM_SPEC/document/core/syntax/instructions.rst",
+     "lines": 467,
+     "sha256": "6e34de3c6f624320403a80d386da64d4290ec9c1b701a191698cef961347de3b"
+    },
+    {
+     "file": "WASM_SPEC/document/core/syntax/modules.rst",
+     "lines": 375,
+     "sha256": "2931fa8fd65b1e01c7aa23bb122be1da5e663297d19096952d517ac99d0f0957"
+    },
+    {
+     "file": "WASM_SPEC/document/core/syntax/types.rst",
+     "lines": 483,
+     "sha256": "91213f2c05efbd89e1706db63fb6afe31b8c560686e1835b79225d4c7de1770d"
+    },
+    {
+     "file": "WASM_SPEC/document/core/syntax/values.rst",
+     "lines": 161,
+     "sha256": "f715d8b049768c8e77212eb8a4e1048b781be383be2be8961e8916f9011e3dd7"
+    },
+    {
+     "file": "WASM_SPEC/document/core/text/conventions.rst",
+     "lines": 140,
+     "sha256": "0992979dee274dd783f2c34f1163a46e26c827abab8ed8c9b5db374141543257"
+    },
+    {
+     "file": "WASM_SPEC/document/core/text/index.rst",
+     "lines": 14,
+     "sha256": "bea71a25cac2331d6b96bb155b4890eda7cc5059962660e2ae61f457fc3715ed"
+    },
+    {
+     "file": "WASM_SPEC/document/core/text/instructions.rst",
+     "lines": 458,
+     "sha256": "e5312f6a03daef9629bde7aaddbb4dcf10f0a127237323154063a4c2c65d9493"
+    },
+    {
+     "file": "WASM_SPEC/document/core/text/lexical.rst",
+     "lines": 119,
+     "sha256": "a1b87aa68a2a1efdd555bdb9cbda338ee4d43dfdba81699293560f2a82d6e8f2"
+    },
+    {
+     "file": "WASM_SPEC/document/core/text/modules.rst",
+     "lines": 436,
+     "sha256": "76a801e04a0328d96e46c3ba60aae4c01e88753353f78f113f72a8f41532789c"
+    },
+    {
+     "file": "WASM_SPEC/document/core/text/types.rst",
+     "lines": 262,
+     "sha256": "ba302f969f9ad9244e7382ef12a62593950a1e98e60deacaecab465ba8834e9d"
+    },
+    {
+     "file": "WASM_SPEC/document/core/text/values.rst",
+     "lines": 134,
+     "sha256": "51260173d48f39203383a117b741b7968622d25a46c2b5343d5e2656b2a6d134"
+    },
+    {
+     "file": "WASM_SPEC/document/core/valid/conventions.rst",
+     "lines": 352,
+     "sha256": "bcef48d34d10c08fc9d80a5fe4038b0d5fb253c1306e9464df3502e3a1c69ae6"
+    },
+    {
+     "file": "WASM_SPEC/document/core/valid/index.rst",
+     "lines": 13,
+     "sha256": "6876b075ec64f25671698577ef8f0c4248bf0a2d0c9c5abaeaa301239ac06b6f"
+    },
+    {
+     "file": "WASM_SPEC/document/core/valid/instructions.rst",
+     "lines": 1427,
+     "sha256": "4305c124553c290cab9633c5b477b0f426fd3726f294b3becce37e716a79b57a"
+    },
+    {
+     "file": "WASM_SPEC/document/core/valid/matching.rst",
+     "lines": 250,
+     "sha256": "07c374cd55f69287d6e83f5a35d1a254d96e4b803b3591084c6b2d2bc6bca1b7"
+    },
+    {
+     "file": "WASM_SPEC/document/core/valid/modules.rst",
+     "lines": 292,
+     "sha256": "2ea7e85a8f83555cf5e40c994b38b816a8dfb8cb95fa6208e71560e510d2165b"
+    },
+    {
+     "file": "WASM_SPEC/document/core/valid/types.rst",
+     "lines": 312,
+     "sha256": "d532a7f92e687c70716c38fa9921ff565553951c0f1148e1c0cbb1f581db8475"
+    }
+   ],
+   "skipped_binary": 0
+  },
+  {
+   "name": "WASM_EH_LEGACY",
+   "role": "authority",
+   "source": "https://github.com/WebAssembly/exception-handling",
+   "commit": "af287a73d8f3bf7ea216c10592f9e350b947c4f2",
+   "files": [
+    {
+     "file": "WASM_EH_LEGACY/document/legacy/exceptions/core/README.md",
+     "lines": 25,
+     "sha256": "a112719ce6bb0d868a4fc5445a0541ed50b04a17c35bc3a5f24797ed94d92048"
+    },
+    {
+     "file": "WASM_EH_LEGACY/document/legacy/exceptions/core/binary.rst",
+     "lines": 32,
+     "sha256": "0dc2af49b4974074d875b5f9872981391bb1e12d9d88ebd0a9bd542652676416"
+    },
+    {
+     "file": "WASM_EH_LEGACY/document/legacy/exceptions/core/exec.rst",
+     "lines": 350,
+     "sha256": "a5012e5ed76cbb2711c5f4701db68906d8904c09cf87f9a61bab9918650ad8f1"
+    },
+    {
+     "file": "WASM_EH_LEGACY/document/legacy/exceptions/core/index.rst",
+     "lines": 19,
+     "sha256": "040d72f4d8392501c0507a85e2a0e981996f00bef6afbea75cd9e3929757c7a5"
+    },
+    {
+     "file": "WASM_EH_LEGACY/document/legacy/exceptions/core/intro.rst",
+     "lines": 8,
+     "sha256": "859b30f42e319508ac1566964e01ce958b400b23a6f51b5d686164eefa361f0f"
+    },
+    {
+     "file": "WASM_EH_LEGACY/document/legacy/exceptions/core/syntax.rst",
+     "lines": 38,
+     "sha256": "0522c8e0d6740fd3ad6982dbaf629e010bd075a366b2c8d1c0fb13df8c6bd4c0"
+    },
+    {
+     "file": "WASM_EH_LEGACY/document/legacy/exceptions/core/text.rst",
+     "lines": 38,
+     "sha256": "e3bf4c83a9b6c906390744d5b789593f78e200346f99b01bbd4753e86d6c9715"
+    },
+    {
+     "file": "WASM_EH_LEGACY/document/legacy/exceptions/core/valid.rst",
+     "lines": 152,
+     "sha256": "7c642753f7a632a8eaffb42ee761bc1ee4ff498392f2a9ba317d959fbd1fb23e"
+    },
+    {
+     "file": "WASM_EH_LEGACY/proposals/exception-handling/legacy/Exceptions-formal-examples.md",
+     "lines": 370,
+     "sha256": "a4a24713bc1a5e94c90bf1685751ebbc89035cfc4631f965236bc259863bdd6e"
+    },
+    {
+     "file": "WASM_EH_LEGACY/proposals/exception-handling/legacy/Exceptions-formal-overview.md",
+     "lines": 238,
+     "sha256": "2458bbfc34dbd1f2caf5a953e259a1c61303aee853386a2ffb1f58aa7b52952f"
+    },
+    {
+     "file": "WASM_EH_LEGACY/proposals/exception-handling/legacy/Exceptions.md",
+     "lines": 711,
+     "sha256": "9c23e466f576e40b97b6e5b99570fdd6ffa415706647f7381da28234ebb246e0"
+    }
+   ],
+   "skipped_binary": 0
+  },
+  {
+   "name": "NITPICK_SPEC",
+   "role": "reference",
+   "source": "https://github.com/alternative-intelligence-cp/nitpick",
+   "commit": "2db9ee08c0f88aa431e091a49b4fd402e44468c1",
+   "files": [
+    {
+     "file": "NITPICK_SPEC/meta/specs/AST_REFERENCE.md",
+     "lines": 694,
+     "sha256": "b6d2603a2fc3377db1ee7c3659bfa36598b36a93261b5e750bfd265c236d0737"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/BUILD_REFERENCE.md",
+     "lines": 724,
+     "sha256": "f7aa53eb93ee8cca51cb3019fd26d9ee6691c591dbb1d3e05a46c160921b7a8f"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/BUILTIN_REFERENCE.md",
+     "lines": 461,
+     "sha256": "3078db3856d58eff704f4819ef111c95ee56e7405e7cb0135df4ce8f846ada5f"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/CONCURRENCY_REFERENCE.md",
+     "lines": 755,
+     "sha256": "432403ddf6ccfa78c889dc9e7ba63b9d0083f2bf13033b5bad5db64f8d394a09"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/CONTROL_REFERENCE.md",
+     "lines": 642,
+     "sha256": "cf3d409eda40912e8ba0000df6902a4fba00d797af553a5ff6c64a928c7d1962"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/DECISIONS.md",
+     "lines": 25214,
+     "sha256": "9a812a55c7fcbac0a6a78b8163d3e3eb11549c23855cbe91b10afc69a17a48da"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/FORMAL_DRAFT_AUDIT.md",
+     "lines": 182,
+     "sha256": "d8c00a6b0d06c9238388a3490dfb901cfca36aa8debdb9c93852578a9cf91740"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/GRAMMAR_ADOPTION_CONFLICTS.md",
+     "lines": 672,
+     "sha256": "4e5e9258e4cbe9e2fe40ed7943ed18c07be86a95c79923a76d35e88a07695fd2"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/IO_REFERENCE.md",
+     "lines": 304,
+     "sha256": "4271b1dfb5633d9afe4b1988b47d3cbc9c269cc1c8f8e393baabaeb7949a659f"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/LEXICAL_REFERENCE.md",
+     "lines": 487,
+     "sha256": "f99daa5fce28076e24486e346621f4f4290eae6501f627664101b6918f5ef2ea"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/MACRO_REFERENCE.md",
+     "lines": 918,
+     "sha256": "eea112518773c7e3a3729e1bc96952ee9c98309b52e8448ba31b9aba9ea8027d"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/MEMORY_REFERENCE.md",
+     "lines": 761,
+     "sha256": "17a6991c5e443747c717033cca5813917930e888e37d18eee94208f6003bf320"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/MODULE_REFERENCE.md",
+     "lines": 366,
+     "sha256": "0e96987bc89420cd578bc3fda63ccbb39cead6e7158c6a0a6cf0f1d03add8986"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/OP_REFERENCE.md",
+     "lines": 480,
+     "sha256": "cd2b265cf843d9979ce4b07481a49f2dd2af60253b1f02c9fb376b466a0ea0f6"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/PRE_PLANNING_REVIEW.md",
+     "lines": 341,
+     "sha256": "91a8e3cbbd1e6eb1ad1ee441c636593a7f0f95233ac4a8bf6f45edf519920f35"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/PROTOTYPE_DELTA.md",
+     "lines": 315,
+     "sha256": "1fcf9f52ffa7d817136539a7dfcde5c1c1df26677d8d48058121b6bd0ef1cc35"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/SAFETY_ARCHITECTURE.md",
+     "lines": 152,
+     "sha256": "eaecfd2eb7c9b2e3f292b079c26c4802bff3050801cbea776eb2d757a6eec6b3"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/SPEC_GAPS_AND_AMBIGUITIES.md",
+     "lines": 89,
+     "sha256": "8c29cdd0f00899e3224ed4e9c49dcb418ab646877695ccc9e6b8d5aad2b8d705"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/TCB.md",
+     "lines": 790,
+     "sha256": "8e42efa39e5a9854b3517e733a09b0561d7f716398b0a229f0a8fdae8e76df39"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/TRAITS_REFERENCE.md",
+     "lines": 954,
+     "sha256": "e1d8bce31f83d3dcc54d493d5da078500cd2f387840419149075a00b5368c108"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/TYPE_REFERENCE.md",
+     "lines": 2703,
+     "sha256": "694221d8b4f680727d096366c2c85f348758490006c1c5b8e9613786dc50a29c"
+    },
+    {
+     "file": "NITPICK_SPEC/meta/specs/VERIFICATION_REFERENCE.md",
+     "lines": 2490,
+     "sha256": "3c51a590a9a3ff6b631f257e7cf5b73ca316a8729cae29071264b6401636c111"
+    }
+   ],
+   "skipped_binary": 0
+  },
+  {
+   "name": "INTERPRETER",
+   "role": "target",
+   "source": "https://github.com/shaglama/nitwasm",
+   "commit": "38d7cc3acffd195f30998ab5eb73d7735221327f",
+   "files": [
+    {
+     "file": "INTERPRETER/README.md",
+     "lines": 93,
+     "sha256": "4d9798fab75f901d93c6f4416d1494eea647e5bd0453fabf1fefecd793ac8710"
+    },
+    {
+     "file": "INTERPRETER/decode.npk",
+     "lines": 1671,
+     "sha256": "e408048b04ea6afdafec19fb80a82989f9c0e9ef9ea9094e7e8a4d12e740a86d"
+    },
+    {
+     "file": "INTERPRETER/exec.npk",
+     "lines": 8224,
+     "sha256": "918a6ccd9ce61e7de20b38c0fdc8c2ffa1ae4a56bac9e6ed71e52da11c41a884"
+    },
+    {
+     "file": "INTERPRETER/run_core.py",
+     "lines": 498,
+     "sha256": "36c4e1d7a78bf423e9a3e3f864d41901953b8eb9eba5509c27f0f6b58451c797"
+    },
+    {
+     "file": "INTERPRETER/tests/README.md",
+     "lines": 38,
+     "sha256": "f2e408fa4e8f73e7d0753b02a6222c5842308925d7013f2f82f423aff16aa63e"
+    },
+    {
+     "file": "INTERPRETER/tests/repro.py",
+     "lines": 56,
+     "sha256": "63c095415e700ce765ffa02e4a117d9e8f2db2fd9abf09036bc989e29284455a"
+    },
+    {
+     "file": "INTERPRETER/text.npk",
+     "lines": 1537,
+     "sha256": "4811d2893134d00858408417baea4f2faae5017801c1bf3a63f20a4d8bd016d0"
+    },
+    {
+     "file": "INTERPRETER/vectors.npk",
+     "lines": 1171,
+     "sha256": "c3dba12065f364bcbc2108a84073a0d4c3b4c072c30c36aa90961e65e97525eb"
+    },
+    {
+     "file": "INTERPRETER/wasm.npk",
+     "lines": 623,
+     "sha256": "3f982503589ce266024346c7964c7031b99f10163353ca773bccfd7a5b412616"
+    }
+   ],
+   "skipped_binary": 0
+  }
+ ],
+ "corpus_bytes": 4522602,
+ "corpus_sha256": "44d167f7f7273db3e921e0713278c92da14850e447b762466a8af9a9d90ec320",
+ "est_tokens": 1435747,
+ "plants": 0
+}
