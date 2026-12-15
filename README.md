@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/driftread-banner.jpg" alt="driftread: three line-numbered layers, spec, source and docs, with the docs layer drifting off and a reticle on the contradiction" width="800"></p>
+
 # driftread
 
 **Read a project's whole specification, its source and its docs in one request, and list every place the docs contradict the spec.**
@@ -172,6 +174,7 @@ One run each, so read them as signs, not rates. Costs are list prices: Savant at
 
 - **SubQ Savant 1.4** does the reading.
 - **Claude Opus 5.5** (Anthropic) wrote driftread and checked the results.
+- **Gemini 4 Carbon** (Google) designed the logo.
 - The example corpus is the public [Nitpick](https://github.com/alternative-intelligence-cp/nitpick) compiler and its [tutorial](https://github.com/alternative-intelligence-cp/nitpick-docs).
 
 Built for SubQ's Contextmaxxing contest (#BuiltWithSavant). MIT licence.
