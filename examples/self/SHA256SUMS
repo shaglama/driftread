@@ -8,3 +8,4 @@ ab69cdd242269556b22965b8b8b2acd3b4df8ba08a005487990e88983ebe432d  schemas/checke
 9a27278474fa682dd621d5d08f12c6c5b5b267c35e5c13ae4f3c73e8b131039e  schemas/run-meta-v2.schema.json
 e33bea4f833310d7ff063913c311b65287617189d98b88c10a717ae643d17b7b  schemas/savant-findings.schema.json
 8da034f3bd8e59d611be6f28a0df29ea7057455942fbcb29fb97334693de5660  spec/01-CONTRACTS-AND-WIRE-PROTOCOLS.md
+1dac68df58de3294a5268a5389c6578fc2de2927748018dcfabcfa5bbd6c2489  spec/NOTE.md
