@@ -1,0 +1,71 @@
+# Lens presets for the nitwasm corpus (examples/nitwasm/corpus.toml): a WebAssembly interpreter written in
+# Nitpick, read against the WebAssembly specification.
+#
+# Each [[lens]] table is one LensSpec from driftlib/contracts.py and uses only its four fields:
+#   name          short handle, the NAME in `driftread run DIR --lens NAME`
+#   focus_prompt  added to the corpus TASK for that run (the corpus prefix, and so the prompt cache, is unchanged)
+#   effort        "low", "high" or "max"
+#   max_findings  upper bound on findings the model may return for that run
+#
+# A lens narrows one reading to one kind of drift, so several cheap readings of the same cached prefix cover
+# the corpus better than one broad reading. Every lens keeps the corpus rules: report only what an AUTHORITY
+# set (WASM_SPEC, WASM_EH_LEGACY) contradicts, skip what the interpreter's README lists as a known issue or as
+# not yet done, and quote both sides exactly.
+#
+# All lenses run at "low" effort because the nitwasm corpus is about 3.6M tokens, and in the v1 runs only
+# low effort finished reliably at that size. The section and file names below are the ones in the nitwasm
+# corpus config.
+
+[[lens]]
+name = "claims"
+focus_prompt = """LENS: claims. Read INTERPRETER/README.md first and list for yourself every checkable claim it makes: the proposals it says it supports, the limits it states, what it says a flag turns on. Then report each claim that does not hold against an AUTHORITY set: a feature the README says is supported whose code does something the specification does not allow, or a statement about WebAssembly itself that the specification contradicts. Quote the README claim or the code line as the target, and always the specification line as the authority. A feature the README does not claim is out of scope."""
+effort = "low"
+max_findings = 20
+
+[[lens]]
+name = "validation"
+focus_prompt = """LENS: validation. Look only at decoding and validation in INTERPRETER/decode.npk. Report where it accepts a module that WASM_SPEC says is malformed or invalid, or rejects a valid one: a typing rule for an instruction, an index out of range, a limit, the order or duplication of sections, an integer encoding that is too long, a name that is not valid UTF-8, a constant expression that is not constant. Quote the code line that should have rejected or accepted, and the specification rule it breaks."""
+effort = "low"
+max_findings = 25
+
+[[lens]]
+name = "numerics"
+focus_prompt = """LENS: numerics. Look only at numeric instructions in INTERPRETER/exec.npk: integer arithmetic, shifts and rotates, division and remainder, comparisons, float arithmetic, rounding, min and max, NaN handling, sign extension, conversions and saturating truncation. Report where the result, or the trap, differs from what WASM_SPEC defines for some operand. In "what", name an operand that shows the difference."""
+effort = "low"
+max_findings = 25
+
+[[lens]]
+name = "memory-and-tables"
+focus_prompt = """LENS: memory and tables. Look only at linear memory, tables, data and element segments, and the bulk memory and table instructions. Report where a bound check, a trap, the order of a check and its side effect, or the result of grow, fill, copy or init differs from WASM_SPEC. In "what", name the instruction and the operands for which the specified behaviour and the interpreter's differ."""
+effort = "low"
+max_findings = 25
+
+[[lens]]
+name = "control-and-exceptions"
+focus_prompt = """LENS: control flow and exceptions. Look only at blocks, loops, branches, br_table, calls, call_indirect, returns, multi-value block types, and the legacy exception instructions (try, catch, catch_all, delegate, throw, rethrow). Report where label resolution, stack heights, the values a branch carries, the signature check of an indirect call, or the unwinding and catching of an exception differs from WASM_SPEC or WASM_EH_LEGACY. For exceptions the authority is WASM_EH_LEGACY."""
+effort = "low"
+max_findings = 20
+
+[[lens]]
+name = "simd"
+focus_prompt = """LENS: vector instructions. Look only at INTERPRETER/vectors.npk and the places that call it. Report where a v128 instruction differs from WASM_SPEC: lane order, lane width, signed against unsigned interpretation, saturation, rounding, NaN results, shuffle and swizzle index rules, the immediate ranges of extract and replace, load and store widths."""
+effort = "low"
+max_findings = 20
+
+[[lens]]
+name = "exports-and-linking"
+focus_prompt = """LENS: imports, exports and instantiation. Look only at how a module is linked and instantiated: export names and their uniqueness, the matching of imports against what is supplied (function types, limits, mutability, reference types), the order in which globals, tables, memories, element and data segments and the start function are evaluated, and what state is left behind when instantiation traps. Report where this differs from WASM_SPEC."""
+effort = "low"
+max_findings = 20
+
+[[lens]]
+name = "references-and-gc"
+focus_prompt = """LENS: reference types and GC. Look only at reference values, null handling, typed function references, struct and array types and their instructions, casts and tests, subtyping, and type equivalence. Report where a type check, a runtime check, a trap or a result differs from WASM_SPEC. Skip any part of GC that the README lists as not yet done."""
+effort = "low"
+max_findings = 20
+
+[[lens]]
+name = "text-format"
+focus_prompt = """LENS: text format. Look only at INTERPRETER/text.npk, inside the subset of the text format that the interpreter says it supports. Report where it parses accepted text into something other than what WASM_SPEC defines (a literal, an escape, an identifier, an abbreviation, an index, the folded form), or accepts text that the grammar excludes. Anything the interpreter states it leaves out of the subset is out of scope."""
+effort = "low"
+max_findings = 15

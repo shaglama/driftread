@@ -1,0 +1,50 @@
+# driftread reading its own frozen v7 contract package: the dogfood corpus.
+#
+#   python3 driftread.py build examples/self/corpus.toml
+#
+# Nothing is fetched and no git checkout is needed. Every `dir` below is a folder next to this file, and the
+# files in those folders are byte-identical copies of documents and schemas from the frozen v7 package (hashes
+# in SHA256SUMS, notes in README.md). There is no plants file on purpose: this corpus is a real review, not a
+# recall measurement.
+title = "driftread v7: the wire schemas and planning documents against the normative specification"
+intro = """You are auditing the frozen v7 contract package of driftread, a command-line tool that asks a long-context model to find contradictions between sets of files and then verifies every quote the model returns against the corpus. The package has one normative specification (doc 01), four JSON wire schemas that put its file formats into machine-readable form, and five planning documents that describe the same contracts for the people building against them."""
+max_findings = 25
+task = """TASK: find every place where an UNDER REVIEW set (WIRE_SCHEMAS, PLAN_DOCS) contradicts the AUTHORITY set (CONTRACT_SPEC). The kinds that matter most, in order:
+1. A VALUE that differs: a constant, a default, a limit, a tolerance, a price, a model name, a regular expression, an exit code, a count of keys, of definitions or of tests.
+2. A NAME or SHAPE that differs: a JSON key, a required or optional field, a closed or open key set, a type, an enumeration member or its order, a function, class or parameter name, a file name the tool reads or writes.
+3. A RULE that differs: a condition a schema enforces that the specification does not state (or the reverse), a verdict or status allowed under other conditions, an algorithm step described in another order.
+4. A claim in PLAN_DOCS about what the frozen contracts contain, guarantee or count that CONTRACT_SPEC contradicts.
+Ignore style, wording, formatting, revision history and anything about people, schedules or credits. Do not report an omission: report only a statement or a schema line that a CONTRACT_SPEC line contradicts. If CONTRACT_SPEC does not settle a point, don't report it. In "target_quote" quote the exact line under review; in "authority_quote" quote the exact specification line it contradicts; in "what" name both values."""
+
+[[section]]
+name = "CONTRACT_SPEC"
+role = "authority"
+describe = """doc 01, "Contracts and wire protocols", revision 7: the document that calls itself the normative interface, schema and algorithm specification."""
+dir = "spec"
+include = ["*.md"]
+
+[[section]]
+name = "WIRE_SCHEMAS"
+role = "target"
+describe = """the four frozen JSON Schemas: the model's answer (savant-findings), the checked findings file, the corpus manifest and the run telemetry."""
+dir = "schemas"
+include = ["*.json"]
+
+[[section]]
+name = "PLAN_DOCS"
+role = "target"
+describe = """the planning documents written around the contracts: the master blueprint and bug audit (00), the work packages (02), the regression test specification and launch playbook (03), the package README and the revision 7 notes."""
+dir = "plans"
+include = ["*.md"]
+
+# Optional fourth section: the contract module itself, read in place from the checkout. It is commented out
+# for two reasons. No copy of contracts.py is shipped in this folder, and a `dir` that leaves the config's
+# folder has not been tried with the v2 builder. To use it, uncomment the block and add CONTRACT_CODE to the
+# UNDER REVIEW list in the task above.
+#
+# [[section]]
+# name = "CONTRACT_CODE"
+# role = "target"
+# describe = """contracts.py, the Python module that implements the specification: constants, validators, the quote locator and the v1 upgrade helpers."""
+# dir = "../../driftlib"
+# include = ["contracts.py"]

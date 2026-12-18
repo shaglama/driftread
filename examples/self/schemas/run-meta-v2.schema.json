@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/shaglama/driftread/schemas/v2/run-meta-v2.schema.json",
+  "title": "DriftreadRunMetaV2",
+  "description": "Schema for DIR/out/meta.json (v2). Cross-field equality between `usage` and `cost_usd` and between `prefix_sha256` and `prompt_cache_key` is enforced by driftlib.contracts.validate_run_meta_v2_invariants().",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "model",
+    "effort",
+    "max_tokens",
+    "structured_output",
+    "prompt_cache_key",
+    "corpus_sha256",
+    "prefix_sha256",
+    "prompt_bytes",
+    "usage",
+    "cost_usd",
+    "seconds",
+    "first_reasoning_s",
+    "first_text_s",
+    "finish_reason",
+    "done_seen",
+    "events",
+    "reasoning_chars",
+    "retries",
+    "error"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 2
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "effort": {
+      "type": "string",
+      "enum": [
+        "low",
+        "high",
+        "max"
+      ]
+    },
+    "lens": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "max_tokens": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "structured_output": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "prompt_cache_key": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^driftread-[0-9a-f]{24}$"
+    },
+    "corpus_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {
+        "const": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "prefix_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {
+        "const": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "prompt_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "usage": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "prompt_tokens"
+      ],
+      "properties": {
+        "prompt_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completion_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prompt_tokens_details": {
+          "type": "object",
+          "properties": {
+            "cached_tokens": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "completion_tokens_details": {
+          "type": "object",
+          "properties": {
+            "reasoning_tokens": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "cost_usd": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "uncached_input",
+        "cached_input",
+        "output",
+        "total",
+        "cache_savings"
+      ],
+      "properties": {
+        "uncached_input": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cached_input": {
+          "type": "number",
+          "minimum": 0
+        },
+        "output": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cache_savings": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "seconds": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "first_reasoning_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "first_text_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "finish_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "done_seen": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "events": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "reasoning_chars": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "retries": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 4,
+      "description": "Zero-content transient HTTP retries executed within this single `driftread run` invocation (0..SAVANT_MAX_RETRIES=4)."
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "diagnosis": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "usage": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "usage"
+        ]
+      },
+      "then": {
+        "properties": {
+          "cost_usd": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "cost_usd": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ]
+}
