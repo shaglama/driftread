@@ -665,12 +665,22 @@ def _validate_dir_digests(dir_: str | os.PathLike[str], man: Mapping[str, Any], 
         with open(prefix_path, "rb") as fh:
             p_bytes = fh.read()
         measured_min_bytes = max(measured_min_bytes, len(p_bytes))
-        if man_p_sha is not None:
-            actual_p_sha = hashlib.sha256(p_bytes).hexdigest()
-            if actual_p_sha != man_p_sha:
-                raise ValueError(
-                    f"corpus.prefix.md SHA-256 ({actual_p_sha}) disagrees with manifest.json ({man_p_sha})"
-                )
+        # The prefix is the text quotes are located in, so its bytes must be verified
+        # against a recorded hash before anything is certified from it: the manifest's
+        # prefix_sha256 when it has one, otherwise the run meta's (a legacy manifest
+        # may lack the field while out/meta.json still records it). A prefix no
+        # recorded hash vouches for fails closed rather than certifying stale text.
+        recorded_p_sha = man_p_sha if man_p_sha is not None else meta_p_sha
+        if recorded_p_sha is None:
+            raise ValueError(
+                "corpus.prefix.md is present but neither manifest.json nor out/meta.json "
+                "records a prefix_sha256 to verify it against; refusing to certify quotes from it"
+            )
+        actual_p_sha = hashlib.sha256(p_bytes).hexdigest()
+        if actual_p_sha != recorded_p_sha:
+            raise ValueError(
+                f"corpus.prefix.md SHA-256 ({actual_p_sha}) disagrees with the recorded prefix_sha256 ({recorded_p_sha})"
+            )
 
     if os.path.exists(corpus_path):
         with open(corpus_path, "rb") as fh:

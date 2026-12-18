@@ -1426,6 +1426,55 @@ class TestTrackCVerify(unittest.TestCase):
             self.assertEqual(sum(1 for r in swapped_rows if r["verdict"] == "relocated"), 0)
             self.assertEqual(sum(1 for r in swapped_rows if r["verdict"] == "failed"), 81)
 
+    def test_legacy_manifest_stale_prefix_fails_closed(self) -> None:
+        # P3 review (Astra HIGH): with a legacy manifest that lacks prefix_sha256,
+        # the prefix file's bytes are verified against the prefix hash recorded in
+        # out/meta.json before anything is certified from them. A stale prefix that
+        # disagrees fails closed (exit 1); a prefix no recorded hash vouches for
+        # fails closed too. The genuine prefix under the same legacy manifest is
+        # still accepted and the row fails honestly (the quote is not in it).
+        q = "The threshold is five."
+        a = "The threshold is zero."
+        sections = [("T", "target", [("T/x", [a])]), ("A", "authority", [("A/y", [a])])]
+        row = dict(
+            target_file="T/x", target_line=1, target_quote=q,
+            authority_file="A/y", authority_line=1, authority_quote=a,
+            confidence="high", what="Threshold mismatch",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            _write_run_dir(tmp, sections, json.dumps({"findings": [row]}))
+            man_path = os.path.join(tmp, "manifest.json")
+            man = json.loads(_read_text(man_path))
+            del man["schema_version"], man["prefix_sha256"]
+            with open(man_path, "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(man, fh, indent=1)
+            prefix_path = os.path.join(tmp, "corpus.prefix.md")
+            genuine = _read_text(prefix_path)
+
+            rc, rows, _out, err = _run_check_quiet(tmp, no_html=True)
+            self.assertEqual(rc, 0, msg=err)
+            self.assertEqual(rows[0]["verdict"], "failed")
+            self.assertIs(rows[0]["verified_quote"], False)
+
+            stale = genuine.replace(a, q, 1)
+            self.assertIn(q, stale)
+            with open(prefix_path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(stale)
+            rc, _rows, _out, err = _run_check_quiet(tmp, no_html=True)
+            self.assertEqual(rc, 1)
+            self.assertIn("disagrees with the recorded prefix_sha256", err)
+
+            with open(prefix_path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(genuine)
+            meta_path = os.path.join(tmp, "out", "meta.json")
+            meta = json.loads(_read_text(meta_path))
+            del meta["prefix_sha256"]
+            with open(meta_path, "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(meta, fh, indent=1)
+            rc, _rows, _out, err = _run_check_quiet(tmp, no_html=True)
+            self.assertEqual(rc, 1)
+            self.assertIn("refusing to certify quotes from it", err)
+
 
 if __name__ == "__main__":
     unittest.main()
