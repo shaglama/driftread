@@ -56,8 +56,6 @@ from driftlib.contracts import (
 )
 
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
-_NON_SSE_BUFFER_LIMIT = 65_536
-_HTTP_ERR_READ_LIMIT = 1_048_576
 _CONCURRENCY_POLL_SEC = 0.25
 
 
@@ -463,10 +461,12 @@ def _execute_savant_stream(
                     if stripped.startswith(("event:", "id:", "retry:")):
                         continue
                     if not stripped.startswith("data:"):
-                        if non_sse_len < _NON_SSE_BUFFER_LIMIT:
-                            take = stripped[: _NON_SSE_BUFFER_LIMIT - non_sse_len]
-                            non_sse_lines.append(take)
-                            non_sse_len += len(take) + 1
+                        # Doc 01 section 3.5: secret detection runs over the FULL body
+                        # before any slicing, so non-SSE lines are accumulated whole.
+                        # The only truncation is redact_secrets' final slice, applied
+                        # after detection when the error text is built below.
+                        non_sse_lines.append(stripped)
+                        non_sse_len += len(stripped) + 1
                         continue
                     data = stripped[5:].strip()
                     if data == "[DONE]":
@@ -528,7 +528,9 @@ def _execute_savant_stream(
                             finish = fr
         except urllib.error.HTTPError as exc:
             try:
-                raw_err_bytes = exc.read(_HTTP_ERR_READ_LIMIT)
+                # Read the FULL error body: doc 01 section 3.5 requires secret
+                # detection over the complete text before redact_secrets slices.
+                raw_err_bytes = exc.read()
             except Exception:
                 raw_err_bytes = b""
             finally:

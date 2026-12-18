@@ -811,6 +811,78 @@ class TestReg12Redaction(unittest.TestCase):
             for i in range(len(fake_key) - 7):
                 self.assertNotIn(fake_key[i : i + 8], meta["error"])
 
+    def test_reg12_non_sse_secret_straddling_old_buffer_limit_fully_redacted(self):
+        # Doc 01 section 3.5 stage order (P3 review, Sol HIGH): the non-SSE accumulator
+        # used to cut the body at 65,536 chars BEFORE secret detection, so a key
+        # straddling that cut was only ever seen as a fragment. Detection now runs
+        # over the full body, so the key below (starting at char 65,520, straddling
+        # the old 65,536 cut) must be recognised whole: <redacted-key>, never
+        # <redacted-key-fragment>, and no 8-char fragment of it may survive.
+        fake_key = "ZXCVBNMASDFG" + ("7890" * 9)  # 48 chars
+        self.assertEqual(len(fake_key), 48)
+        token_rep = "Bearer " + ("A" * 8000) + " "  # 8,008 chars; redacts to 24
+        filler = token_rep * 8  # 64,064 chars
+        pad = "P" * (65_520 - len(filler))
+        body = (filler + pad + fake_key + " tail").encode("utf-8")
+        self.assertEqual(body.index(fake_key.encode("utf-8")), 65_520)
+
+        def responder(handler, _idx, _rec):
+            _send_raw(handler, 200, body, content_type="text/plain")
+
+        with tempfile.TemporaryDirectory() as tmp, _LoopbackMockServer(responder) as srv:
+            cdir, _, _ = _build_corpus_dir(tmp)
+            args = types.SimpleNamespace(dir=cdir, effort="low", max_tokens=None, lens=None, no_structured=False, progress=False)
+            with (
+                mock.patch.dict(os.environ, {"SUBQ_API_KEY": fake_key}, clear=True),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                rc = client.run(args, api_url=srv.url)
+            self.assertEqual(rc, 1)
+            with open(os.path.join(cdir, "out", "meta.json"), encoding="utf-8") as fh:
+                meta = json.load(fh)
+            validate_run_meta_v2_invariants(meta)
+            err = meta["error"] or ""
+            self.assertIn("<redacted-key>", err)
+            self.assertNotIn("<redacted-key-fragment>", err)
+            for i in range(len(fake_key) - 7):
+                self.assertNotIn(fake_key[i : i + 8], err)
+
+    def test_reg12_http_401_secret_straddling_old_read_cap_fully_redacted(self):
+        # Same stage-order fault on the HTTPError path: the body used to be read
+        # with a 1,048,576-byte cap before detection. The key below starts at byte
+        # 1,048,560, straddling that cap; read whole and detected over the full
+        # body it must come out as <redacted-key>, not <redacted-key-fragment>.
+        fake_key = "ZXCVBNMASDFG" + ("7890" * 9)  # 48 chars
+        self.assertEqual(len(fake_key), 48)
+        token_rep = "Bearer " + ("A" * 16000) + " "  # 16,008 chars; redacts to 24
+        filler = token_rep * 65  # 1,040,520 chars
+        last_rep = "Bearer " + ("A" * 8032) + " "  # 8,040 chars; total 1,048,560
+        body = (filler + last_rep + fake_key + " tail").encode("utf-8")
+        self.assertEqual(body.index(fake_key.encode("utf-8")), 1_048_560)
+
+        def responder(handler, _idx, _rec):
+            _send_raw(handler, 401, body, content_type="text/plain")
+
+        with tempfile.TemporaryDirectory() as tmp, _LoopbackMockServer(responder) as srv:
+            cdir, _, _ = _build_corpus_dir(tmp)
+            args = types.SimpleNamespace(dir=cdir, effort="low", max_tokens=None, lens=None, no_structured=False, progress=False)
+            with (
+                mock.patch.dict(os.environ, {"SUBQ_API_KEY": fake_key}, clear=True),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                rc = client.run(args, api_url=srv.url)
+            self.assertEqual(rc, 1)
+            self.assertEqual(len(srv.requests), 1)  # 401 is fatal, never retried
+            with open(os.path.join(cdir, "out", "meta.json"), encoding="utf-8") as fh:
+                meta = json.load(fh)
+            validate_run_meta_v2_invariants(meta)
+            err = meta["error"] or ""
+            self.assertTrue(err.startswith("HTTP 401: "))
+            self.assertIn("<redacted-key>", err)
+            self.assertNotIn("<redacted-key-fragment>", err)
+            for i in range(len(fake_key) - 7):
+                self.assertNotIn(fake_key[i : i + 8], err)
+
 
 class TestRetryBackoffBudgetAndNoRedirect(unittest.TestCase):
     """BUG-17 client half: retry/backoff state machine, shared SavantLaunchBudget, and _NoRedirect."""
