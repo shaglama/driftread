@@ -442,7 +442,12 @@ def _load_inputs(run_dir: Any, run_dirs: Mapping[str, Any] | Sequence[Any] | Non
             warnings.append(f"manifest.json fails the frozen contract check and is shown as recorded: {_one_line(str(exc))}")
 
     section_roles: dict[str, str] | None = None
-    if manifest is not None:
+    # Roles are extracted only from a manifest that passed the frozen invariants
+    # ("v2" or "upgraded"). An invalid or legacy (unvalidated) manifest must not
+    # confer VERIFIED status: with no roles, its rows stay "recorded" -- shown as
+    # recorded, never labelled VERIFIED, never emitted to SARIF or annotations
+    # (doc 01 section 1.6; P3 review, Neon HIGH).
+    if manifest is not None and manifest_state in ("v2", "upgraded"):
         try:
             section_roles = section_roles_from_manifest(manifest)
         except _ROW_ERRORS as exc:

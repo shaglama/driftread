@@ -1271,6 +1271,56 @@ class SarifFilteringTests(SarifTestCase):
         self.assertEqual([r["message"]["text"] for r in results], [row["what"] for row in expected])
         self.assertEqual(results[0]["ruleId"], SNAP["classification"])
 
+    def test_invalid_manifest_confers_no_verified_status(self) -> None:
+        # P3 review (Neon HIGH, Case A): a v2 manifest whose prefix_sha256 is a
+        # placeholder fails the frozen manifest check, so it must not confer
+        # VERIFIED status. The forged row below (fabricated quotes, verified_quote
+        # true) fails the contract check against the real corpus; under the invalid
+        # manifest it is shown as recorded only -- no VERIFIED badge, no SARIF
+        # result, no GitHub annotation.
+        corpus = Corpus()
+        forged = corpus.checked_row(1, RAW_FINDINGS[0])
+        forged["target_quote"] = "FABRICATED TARGET QUOTE NOT IN CORPUS."
+        forged["authority_quote"] = "FABRICATED AUTHORITY QUOTE NOT IN CORPUS."
+        with self.assertRaises(ValueError):
+            C.validate_checked_finding_v2_invariants(forged, section_roles=corpus.roles, corpus_lines=corpus.lines)
+        bad_manifest = dict(corpus.manifest, prefix_sha256="0" * 64)
+        with self.assertRaises(ValueError):
+            C.validate_manifest_v2_invariants(bad_manifest)
+        path = os.path.join(self.tmp, "invalid-manifest")
+        os.makedirs(path)
+        _write_json(os.path.join(path, "manifest.json"), bad_manifest)
+        _write_text(os.path.join(path, "corpus.prefix.md"), corpus.prefix)
+        _write_text(os.path.join(path, "corpus.task.md"), corpus.task)
+        _write_json(os.path.join(path, "findings.json"), [forged])
+        self.assertEqual(self.results(path), [])
+        self.assertEqual(render.build_github_annotations(path), [])
+        self.assertNotIn("[VERIFIED:", render.build_markdown_report(path))
+
+    def test_unvalidated_manifest_confers_no_verified_status(self) -> None:
+        # P3 review (Neon HIGH, Case B): a minimal manifest-shaped dict that was
+        # never validated (here with the section roles swapped) is "legacy" state,
+        # not a validated v2 manifest, so its roles must not validate rows either:
+        # the row is shown as recorded, with no VERIFIED badge or emission.
+        corpus = Corpus()
+        forged = corpus.checked_row(1, RAW_FINDINGS[0])
+        forged["target_quote"] = "FABRICATED TARGET QUOTE NOT IN CORPUS."
+        forged["authority_quote"] = "FABRICATED AUTHORITY QUOTE NOT IN CORPUS."
+        swapped = dict(
+            forged,
+            target_file=SPEC, target_file_resolved=SPEC,
+            authority_file=GUIDE, authority_file_resolved=GUIDE,
+        )
+        path = os.path.join(self.tmp, "minimal-swapped")
+        os.makedirs(path)
+        _write_json(os.path.join(path, "manifest.json"), {
+            "sections": [{"name": "SPEC", "role": "target"}, {"name": "DOCS", "role": "authority"}]
+        })
+        _write_json(os.path.join(path, "findings.json"), [swapped])
+        self.assertEqual(self.results(path), [])
+        self.assertEqual(render.build_github_annotations(path), [])
+        self.assertNotIn("[VERIFIED:", render.build_markdown_report(path))
+
 
 class SarifMappingTests(SarifTestCase):
     def test_level_follows_confidence(self) -> None:
