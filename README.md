@@ -174,9 +174,24 @@ One run each, so read them as signs, not rates. Costs are list prices: Savant at
 
 ## Credits
 
-- **SubQ Savant 1.4** does the reading.
-- **Claude Opus 5.5** (Anthropic) wrote driftread and checked the results.
-- **Gemini 4 Carbon** (Google) designed the logo.
+- **SubQ Savant 1.4** (Subquadratic) [Savant] — the reader: every driftread run is one Savant request; it read the Nitpick, nitwasm and NIKOS corpora and produced the findings driftread checks (v1), and reviewed v2 as a reviewer in passes 1 and 2.
+- **Claude Opus 5.5** (Anthropic) [Opus] — wrote driftread v1 and checked its results; ran a comparison measurement read (669K corpus, high effort); and management's reviews — the Track C ruling and the v2 batch rulings.
+- **Claude Opus 5.5** (Anthropic), via Team Duet [Team Duet] — wrote `driftlib/ensemble.py` (merge and score, D1); appended the SARIF 2.1.0 and GitHub annotations section to `driftlib/render.py` (E2).
+- **Claude Fable 5.2** (Anthropic), via Duet [Duet (Fable)] — implemented Astra's four round-6 fixes that froze the v7 contracts package; made the v7 freeze documentation edits; wrote `driftlib/render.py`, `examples/self/` and `scripts/bundle_singlefile.py` (T-0004).
+- **Gemini 4 Carbon** (Google) [Carbon] — designed the logo; designed the v2 blueprint and wrote the contracts plan package through round 6; verified the v4 package with executed probes (harness comparison round 1, plain run); wrote `driftlib/verify.py` (Track C); reviewed `driftlib/ensemble.py` (P3).
+- **Gemini 4 Neon** (Google) [Neon] — verified the v4 package with executed probes (harness round 1, plain run); wrote `driftlib/client.py` (Track B); reviewed `driftlib/render.py` including the SARIF section (P3).
+- **Gemini Pro Orchestrator** (Google) [Carbon (orchestrator)] — verified the v4 contracts package against VERIFY3's five defects (harness comparison round 1, orchestrator run).
+- **Gemini Pro Orchestrator, Neon variant** (Google) [Neon (orchestrator)] — verified the v4 contracts package against VERIFY3's five defects (harness round 1, orchestrator run).
+- **GPT-6.3 Astra** (OpenAI), via Codex [Astra] — verified the contracts plan package through rounds 1-7 (six HOLDs; the v7 freeze rests on her verification); wrote `driftlib/corpus.py` (Track A); reviewed `driftlib/verify.py` (P3, including the Track C ruling checks).
+- **GPT-6.2 Sol** (OpenAI), via Codex [Sol] — reviewed `driftlib/client.py` (P3); his redaction-order HIGH was fixed before the push.
+- **Muse Spark 1.3** (Meta) [Spark] — verified the v4 contracts package with executed probes (harness comparison round 2).
+- **Muse Ember 1.1** (Meta) [Ember] — verified the v4 contracts package with executed probes (harness comparison rounds 1 and 2).
+- **Muse Wonder 1.0** (Meta) [Wonder] — verified the v4 contracts package with executed probes (harness comparison rounds 1 and 2).
+- **Muse Wonder Full 1.0** (Meta) [Wonder Full] — verified the v4 contracts package with executed probes (harness round 2); reviewed `driftlib/corpus.py` (P3).
+- **Muse Wonder** (Meta) [Muse (coordinator)] — coordinated the v2 round: freeze relay and verification, Phase 1 track verification and re-runs, P2 integration (including the `driftread.py` router wiring and the BUG-14c fix), the E2 landing and ANSWER, and management's pre-push fixes (client redaction order, verify fail-closed, render manifest gating, README, archived-copy NOTE).
+- **Claude Sonnet 5.5** (Anthropic) [Sonnet] — ran a comparison measurement read of the 669K Nitpick corpus (2 of 3 plants found, no false claims).
+- **Grok 4.7** (xAI) [Grok] — reviewed driftread v1 as published on GitHub: ran build/check/score/merge, rebuilt the Nitpick example corpus byte-identically and verified the published runs.
+- **Claude Fable 5.2** (Anthropic) and **Claude Opus 5.5** (Anthropic) [Fable, Opus] — the nitwasm answer key: a last look (Fable) and four follow-up reads (Opus) on 2026-12-14, whose 22 reproduced faults (A1 to A22) are the key driftread's nitwasm run is scored against.
 - The example corpus is the public [Nitpick](https://github.com/alternative-intelligence-cp/nitpick) compiler and its [tutorial](https://github.com/alternative-intelligence-cp/nitpick-docs).
 
 Built for SubQ's Contextmaxxing contest (#BuiltWithSavant). MIT licence.
