@@ -30,10 +30,13 @@ import os
 import sys
 from typing import Any
 
-try:  # package import (driftread.py -> driftlib.ensemble)
+if __package__:  # package import (driftread.py -> driftlib.ensemble)
     from . import contracts as C
-except ImportError:  # loaded by path beside a top-level `contracts` module (tests)
-    import contracts as C  # type: ignore[no-redef]
+else:  # loaded by path in tests, which register a top-level `contracts` module first.
+    # A bare `import contracts` here would be refused by scripts/bundle_singlefile.py
+    # (neither stdlib nor driftlib) and could not be served inside the bundle either,
+    # so take the registered module instead, the way driftlib/verify.py does.
+    C = sys.modules["contracts"]  # type: ignore[no-redef]
 
 # The 25 non-`n` single-run fields that a merged row copies from its representative member
 # (the same tuple `validate_checked_finding_v2_invariants` compares).
@@ -541,6 +544,28 @@ def render_merged_report(manifest: Mapping[str, Any], merged: Sequence[Mapping[s
     return "\n".join(rep)
 
 
+def _write_merged_report(out: str, dirs: Sequence[str], manifest: Mapping[str, Any],
+                         merged: Sequence[Mapping[str, Any]], runs_info: Sequence[Mapping[str, Any]],
+                         notes: Sequence[str]) -> None:
+    """Write OUT/report.md for a merged directory (01 section 6.1 point 4, BUG-09).
+
+    P2 integration: the report is rendered by driftlib.render
+    (`render_markdown_report` with the merge's input directories passed as
+    `run_dirs`, per Duet's T-0004 report section 9 item 2); render reads the
+    manifest.json/findings.json merge has just written into OUT.
+    `render_merged_report` above remains the fallback for by-path loaders
+    (the T-0002 test layout), where the package import is unavailable.
+    """
+    if __package__:
+        from . import render as _render
+        try:
+            _render.render_markdown_report(out, run_dirs=dirs)
+        except (OSError, ValueError) as exc:
+            _die(f"merge: cannot render report.md for {out}: {exc}")
+        return
+    _write(os.path.join(out, "report.md"), render_merged_report(manifest, merged, runs_info, notes))
+
+
 # ---------------------------------------------------------------- merge
 
 def merge(args: Any) -> dict[str, Any]:
@@ -630,7 +655,7 @@ def merge(args: Any) -> dict[str, Any]:
     _write_json(os.path.join(args.out, "findings.json"), merged)
     if keys:
         _write(os.path.join(args.out, "key.json"), keys[0][1])
-    _write(os.path.join(args.out, "report.md"), render_merged_report(manifest, merged, runs_info, notes))
+    _write_merged_report(args.out, dirs, manifest, merged, runs_info, notes)
     print(f"{len(merged)} distinct findings from {len(dirs)} runs; report.md written")
     _, totals = _telemetry_rows(runs_info)
     return {"out": args.out, "runs": labels, "findings": len(merged), "telemetry": totals, "notes": list(notes)}
