@@ -8,6 +8,8 @@ Docs drift. A rule changes in the spec, the tutorial still teaches the old rule,
 
 driftread doesn't chunk. It builds one corpus with every line numbered: the spec (the final word), the implementation (supporting evidence) and the docs (under review). It sends that corpus to **SubQ Savant**, whose 4M-token window takes it in one request. Savant answers with a list of findings, each quoting the docs line and the spec line that contradicts it. driftread then **checks every quote mechanically** against the corpus, so a misquote, an invented line or a citation thousands of lines off is flagged before anyone spends time on it.
 
+**Status: driftread is a contest entry and a work in progress.** Two advertised subcommands, `sweep` and `triage`, are not yet implemented: both are stubs that print "not yet implemented" and exit non-zero. Everything else described here is implemented and tested.
+
 ## How it uses Savant
 
 Each reading is one Savant request (`subq-savant-1.4`, streamed; low reasoning effort unless you ask for more). In the example below that request is **about 3.6M tokens: 22 spec files, 134 source files and 28 docs pages and programs.** Nothing is retrieved, summarised or split. A contradiction whose two halves sit 3 million tokens apart is in view all at once. The rest of driftread is plain Python (3.11+, standard library only) that builds the corpus and checks the answer.
@@ -109,7 +111,7 @@ Two longer readings of the same corpus, at max and at high effort, gave **no ans
 
 ### A harder test: a WebAssembly interpreter against the WebAssembly spec, with a natural answer key (2026-12-15)
 
-[nitwasm](https://github.com/shaglama/nitwasm) is a WebAssembly interpreter written in Nitpick (about 13,200 lines).
+[nitwasm](https://github.com/shaglama/nitwasm) is a WebAssembly interpreter written in Nitpick (13,911 lines).
 - **The corpus** (`examples/nitwasm/corpus.toml`): 1.37M tokens. The authority is the WebAssembly core spec and the legacy exception proposal; Nitpick's spec is reference; the interpreter's source is under review. The task is "find every place the code breaks the spec".
 - **No plants.** The day before, a final review of nitwasm by five Claude reads had found 22 faults, each confirmed against V8. They make a natural answer key: real bugs, never shown to the model. We ran driftread on the last commit before those 22 were listed in nitwasm's README.
 
