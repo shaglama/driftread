@@ -39,7 +39,7 @@ At 3.6M tokens, `build` estimates about $0.36 of input and at most about $0.42 a
 python3 driftread.py merge merged run1 run2 run3      # findings seen in more runs come first; each run's own check is kept
 ```
 
-SubQ allows 5M input tokens a minute, so at this corpus size start one run per minute, not all at once.
+SubQ allows 5M input tokens in flight at once across an organisation, and one run at this corpus size is about 3.6M of that, so run them one at a time: wait for each run to finish before starting the next. Starting one a minute would overlap them — two in flight at once is about 7.2M, over the limit.
 
 A corpus config (TOML) lists sections. Each comes from a git commit (reproducible) or a folder, and has a role:
 
