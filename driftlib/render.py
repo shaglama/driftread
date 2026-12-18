@@ -1617,3 +1617,251 @@ def html_command(run_dir: Any, *, stdout: Any = None, stderr: Any = None) -> int
         return 1
     print(f"wrote {path}", file=stdout if stdout is not None else sys.stdout)
     return 0
+
+
+# ---------------------------------------------------------------------------
+# 8. SARIF 2.1.0 and GitHub workflow annotations (Team Duet, WP-09, stretch #3)
+# ---------------------------------------------------------------------------
+#
+# Appended by Team Duet (T-0003). Everything above this banner is Duet's delivered code, byte-unchanged.
+#
+# Public entry points:
+#
+#   build_sarif(run_dir, *, run_dirs=None) -> dict                                   returns the SARIF log
+#   render_sarif(run_dir, *, run_dirs=None, out_path=None) -> str                    writes DIR/findings.sarif.json
+#   build_github_annotations(run_dir, *, run_dirs=None) -> list[str]                 returns the command lines
+#   emit_github_annotations(run_dir, *, run_dirs=None, stdout=None) -> list[str]     prints and returns them
+#
+# Inputs are loaded exactly as the Markdown and HTML reports load them (`_load_inputs`), and the error convention
+# is the same: a missing findings.json raises FileNotFoundError, unreadable input raises RenderError.
+#
+# Which findings are emitted (doc 01, section 6.2): a row whose `verified_quote` is the boolean True AND that
+# passed the frozen contract check in this render (`_Row.state == "validated"`, which includes v1 rows upgraded
+# in memory). A row recorded without a manifest, or failing the contract check, is never emitted, for the same
+# reason the reports never print VERIFIED for it.
+
+import urllib.parse  # noqa: E402  (kept inside the appended section so Duet's import block stays byte-unchanged)
+
+SARIF_NAME = "findings.sarif.json"
+SARIF_VERSION = "2.1.0"
+SARIF_SCHEMA_URI = "https://json.schemastore.org/sarif-2.1.0.json"
+SARIF_TOOL_NAME = "driftread"
+SARIF_DEFAULT_RULE_ID = "driftread/contradiction"
+SARIF_AUTHORITY_PREFIX = "Contradicted authority rule: "
+SARIF_LEVELS = {"high": "error", "medium": "warning", "low": "note"}
+
+# RFC 3986 characters that may stay literal in a relative path reference; everything else is percent-encoded.
+_URI_SAFE = "/-._~!$&'()*+,;=:@"
+
+
+def _sarif_emittable(row: _Row) -> bool:
+    return row.state == "validated" and row.data.get("verified_quote") is True
+
+
+def _manifest_relpaths(manifest: Mapping[str, Any] | None) -> dict[str, str]:
+    """{file id ("SECTION/path"): repo_relpath} from the manifest, tolerant of damaged entries."""
+    out: dict[str, str] = {}
+    raw_sections = manifest.get("sections") if isinstance(manifest, Mapping) else None
+    if not isinstance(raw_sections, list):
+        return out
+    for sec in raw_sections:
+        files = sec.get("files") if isinstance(sec, Mapping) else None
+        if not isinstance(files, list):
+            continue
+        for entry in files:
+            if not isinstance(entry, Mapping):
+                continue
+            fid, rel = entry.get("file"), entry.get("repo_relpath")
+            if isinstance(fid, str) and isinstance(rel, str) and rel:
+                out[fid] = rel
+    return out
+
+
+def _sarif_relpath(file_id: Any, relpaths: Mapping[str, str]) -> str | None:
+    """Repo-relative path for a corpus file id: the manifest's repo_relpath, else the id with `SECTION/` stripped."""
+    if not isinstance(file_id, str) or not file_id:
+        return None
+    rel = relpaths.get(file_id)
+    if rel is None:
+        rel = file_id.split("/", 1)[1] if "/" in file_id else file_id
+    rel = rel.replace("\\", "/").lstrip("/")
+    return rel or None
+
+
+def _sarif_uri(file_id: Any, relpaths: Mapping[str, str]) -> str | None:
+    """The repo-relative path as a SARIF URI reference (percent-encoded only where RFC 3986 requires it)."""
+    rel = _sarif_relpath(file_id, relpaths)
+    return urllib.parse.quote(rel, safe=_URI_SAFE) if rel is not None else None
+
+
+def _sarif_region(data: Mapping[str, Any], side: str) -> dict[str, Any] | None:
+    start, end = data.get(f"{side}_line_actual"), data.get(f"{side}_line_end_actual")
+    if not is_strict_int(start) or start < 1:
+        return None
+    return {"startLine": start, "endLine": end if is_strict_int(end) and end >= start else start}
+
+
+def _sarif_rule_id(data: Mapping[str, Any]) -> str:
+    snap = data.get("snap_triage")
+    if isinstance(snap, Mapping):
+        cls = snap.get("classification")
+        if isinstance(cls, str) and cls.strip():
+            return cls
+    return SARIF_DEFAULT_RULE_ID
+
+
+def _sarif_level(data: Mapping[str, Any]) -> str:
+    confidence = data.get("confidence")
+    return SARIF_LEVELS.get(confidence, "warning") if isinstance(confidence, str) else "warning"
+
+
+def _sarif_message(row: _Row) -> str:
+    what = row.data.get("what")
+    if isinstance(what, str) and what.strip():
+        return what
+    return f"driftread finding {_row_number(row)}"
+
+
+def _sarif_result(row: _Row, relpaths: Mapping[str, str]) -> dict[str, Any] | None:
+    data = row.data
+    uri = _sarif_uri(data.get("target_file_resolved"), relpaths)
+    region = _sarif_region(data, "target")
+    if uri is None or region is None:
+        return None
+    quote = data.get("target_quote")
+    if isinstance(quote, str):
+        region["snippet"] = {"text": quote}
+    result: dict[str, Any] = {
+        "ruleId": _sarif_rule_id(data),
+        "level": _sarif_level(data),
+        "message": {"text": _sarif_message(row)},
+        "locations": [{"physicalLocation": {"artifactLocation": {"uri": uri}, "region": region}}],
+    }
+    a_uri = _sarif_uri(data.get("authority_file_resolved"), relpaths)
+    a_region = _sarif_region(data, "authority")
+    if a_uri is not None and a_region is not None:
+        a_quote = data.get("authority_quote")
+        result["relatedLocations"] = [{
+            "physicalLocation": {"artifactLocation": {"uri": a_uri}, "region": a_region},
+            "message": {"text": SARIF_AUTHORITY_PREFIX + (a_quote if isinstance(a_quote, str) else "")},
+        }]
+    return result
+
+
+def _sarif_log(inputs: _Inputs) -> dict[str, Any]:
+    relpaths = _manifest_relpaths(inputs.manifest)
+    results = []
+    for row in inputs.rows:
+        if not _sarif_emittable(row):
+            continue
+        result = _sarif_result(row, relpaths)
+        if result is not None:
+            results.append(result)
+    return {
+        "$schema": SARIF_SCHEMA_URI,
+        "version": SARIF_VERSION,
+        "runs": [{
+            "tool": {"driver": {"name": SARIF_TOOL_NAME}},
+            "results": results,
+        }],
+    }
+
+
+def build_sarif(run_dir: Any, *, run_dirs: Mapping[str, Any] | Sequence[Any] | None = None) -> dict[str, Any]:
+    """Return the SARIF 2.1.0 log for `run_dir` (single run or merged directory) without writing it."""
+    return _sarif_log(_load_inputs(run_dir, run_dirs))
+
+
+def render_sarif(
+    run_dir: Any,
+    *,
+    run_dirs: Mapping[str, Any] | Sequence[Any] | None = None,
+    out_path: Any = None,
+) -> str:
+    """Write `DIR/findings.sarif.json` (or `out_path`) and return the path written (doc 01, section 6.2).
+
+    One SARIF result per finding with `verified_quote == True` that passed the frozen contract check in this
+    render. Raises FileNotFoundError when `findings.json` is missing and RenderError on unreadable input.
+    """
+    run_dir = os.fspath(run_dir)
+    log = build_sarif(run_dir, run_dirs=run_dirs)
+    text = json.dumps(log, ensure_ascii=True, indent=2) + "\n"
+    return _write_text(os.fspath(out_path) if out_path is not None else os.path.join(run_dir, SARIF_NAME), text)
+
+
+def _gh_escape_data(value: str) -> str:
+    """GitHub workflow-command escaping for the message: `%`, CR and LF."""
+    return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def _gh_escape_property(value: str) -> str:
+    """GitHub workflow-command escaping for a property value: the data escapes plus `:` and `,`."""
+    return _gh_escape_data(value).replace(":", "%3A").replace(",", "%2C")
+
+
+def _gh_clean(value: str) -> str:
+    """Drop control (tab and newline stay), surrogate and bidi-override characters, as the reports do."""
+    return _UNSAFE_CHARS_RE.sub("\ufffd", value)
+
+
+def _gh_annotation(row: _Row, relpaths: Mapping[str, str]) -> str | None:
+    data = row.data
+    path = _sarif_relpath(data.get("target_file_resolved"), relpaths)
+    region = _sarif_region(data, "target")
+    if path is None or region is None:
+        return None
+    props = [f"file={_gh_escape_property(_gh_clean(path))}", f"line={region['startLine']}"]
+    if region["endLine"] != region["startLine"]:
+        props.append(f"endLine={region['endLine']}")
+    message = _sarif_message(row)
+    a_path = _sarif_relpath(data.get("authority_file_resolved"), relpaths)
+    a_region = _sarif_region(data, "authority")
+    a_quote = data.get("authority_quote")
+    if a_path is not None and a_region is not None and isinstance(a_quote, str):
+        a_lines = f"{a_region['startLine']}" if a_region["endLine"] == a_region["startLine"] else (
+            f"{a_region['startLine']}-{a_region['endLine']}"
+        )
+        message += f"\n{SARIF_AUTHORITY_PREFIX}{a_quote} ({a_path} l.{a_lines})"
+    return f"::warning {','.join(props)}::{_gh_escape_data(_gh_clean(message))}"
+
+
+def build_github_annotations(run_dir: Any, *, run_dirs: Mapping[str, Any] | Sequence[Any] | None = None) -> list[str]:
+    """Return one `::warning ...::` workflow-command line per finding that `render_sarif` would emit."""
+    inputs = _load_inputs(run_dir, run_dirs)
+    relpaths = _manifest_relpaths(inputs.manifest)
+    lines = []
+    for row in inputs.rows:
+        if not _sarif_emittable(row):
+            continue
+        line = _gh_annotation(row, relpaths)
+        if line is not None:
+            lines.append(line)
+    return lines
+
+
+def emit_github_annotations(
+    run_dir: Any,
+    *,
+    run_dirs: Mapping[str, Any] | Sequence[Any] | None = None,
+    stdout: Any = None,
+) -> list[str]:
+    """Print GitHub workflow annotations for the verified findings to `stdout` (default sys.stdout); return them.
+
+    Doc 01 specifies no escaping, so the standard workflow-command scheme is used: in the message `%`, CR, LF
+    become `%25`, `%0D`, `%0A`; property values also escape `:` and `,` as `%3A` and `%2C`.
+    Raises FileNotFoundError when `findings.json` is missing and RenderError on unreadable input.
+    """
+    lines = build_github_annotations(run_dir, run_dirs=run_dirs)
+    out = stdout if stdout is not None else sys.stdout
+    for line in lines:
+        print(line, file=out)
+    return lines
+
+
+__all__ += [
+    "SARIF_NAME",
+    "build_github_annotations",
+    "build_sarif",
+    "emit_github_annotations",
+    "render_sarif",
+]

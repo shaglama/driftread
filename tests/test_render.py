@@ -1129,5 +1129,312 @@ class MarkdownReportTests(RenderTestCase):
         self.assertNotRegex(markdown, r"(?m)^# injected heading")
 
 
+# ---------------------------------------------------------------------------
+# SARIF 2.1.0 and GitHub annotations (Team Duet, T-0003 / WP-09). Appended; Duet's tests above are unchanged.
+# ---------------------------------------------------------------------------
+
+class SarifTestCase(RenderTestCase):
+    def sarif_dir(
+        self,
+        rows: list[dict[str, Any]] | None = None,
+        *,
+        corpus: Corpus | None = None,
+        name: str = "sarif-run",
+        **kwargs: Any,
+    ) -> tuple[str, Corpus, list[dict[str, Any]]]:
+        corpus = corpus or Corpus()
+        rows = rows if rows is not None else corpus.rows()
+        for row in rows:
+            C.validate_checked_finding_v2_invariants(row, section_roles=corpus.roles, corpus_lines=corpus.lines)
+        path = write_run_dir(os.path.join(self.tmp, name), corpus, rows, meta=corpus.meta(), **kwargs)
+        return path, corpus, rows
+
+    def results(self, path: str) -> list[dict[str, Any]]:
+        return render.build_sarif(path)["runs"][0]["results"]
+
+    @staticmethod
+    def set_relpath(corpus: Corpus, file_id: str, relpath: str) -> None:
+        for sec in corpus.manifest["sections"]:
+            for entry in sec["files"]:
+                if entry["file"] == file_id:
+                    entry["repo_relpath"] = relpath
+        C.validate_manifest_v2_invariants(corpus.manifest)
+
+
+class SarifStructureTests(SarifTestCase):
+    def test_render_sarif_writes_required_top_level_fields(self) -> None:
+        path, _corpus, _rows = self.sarif_dir()
+        written = render.render_sarif(path)
+        self.assertEqual(written, os.path.join(path, "findings.sarif.json"))
+        with open(written, encoding="utf-8") as handle:
+            log = json.load(handle)
+        self.assertEqual(log["version"], "2.1.0")
+        self.assertEqual(log["$schema"], "https://json.schemastore.org/sarif-2.1.0.json")
+        self.assertEqual(len(log["runs"]), 1)
+        run = log["runs"][0]
+        self.assertEqual(run["tool"]["driver"]["name"], "driftread")
+        self.assertIsInstance(run["results"], list)
+        self.assertEqual(log, render.build_sarif(path))
+
+    def test_every_result_has_the_required_mapped_fields(self) -> None:
+        path, _corpus, rows = self.sarif_dir()
+        verified = [row for row in rows if row.get("verified_quote") is True]
+        results = self.results(path)
+        self.assertEqual(len(results), len(verified))
+        for row, result in zip(verified, results):
+            self.assertEqual(set(result), {"ruleId", "level", "message", "locations", "relatedLocations"})
+            self.assertEqual(result["message"], {"text": row["what"]})
+            self.assertEqual(len(result["locations"]), 1)
+            loc = result["locations"][0]["physicalLocation"]
+            self.assertEqual(loc["region"], {
+                "startLine": row["target_line_actual"],
+                "endLine": row["target_line_end_actual"],
+                "snippet": {"text": row["target_quote"]},
+            })
+            self.assertTrue(loc["artifactLocation"]["uri"])
+
+    def test_out_path_and_determinism(self) -> None:
+        path, _corpus, _rows = self.sarif_dir()
+        out = os.path.join(self.tmp, "elsewhere.sarif.json")
+        self.assertEqual(render.render_sarif(path, out_path=out), out)
+        self.assertFalse(os.path.exists(os.path.join(path, "findings.sarif.json")))
+        first = render.render_sarif(path)
+        with open(first, "rb") as handle:
+            once = handle.read()
+        render.render_sarif(path)
+        with open(first, "rb") as handle:
+            self.assertEqual(handle.read(), once)
+        with open(out, "rb") as handle:
+            self.assertEqual(handle.read(), once)
+        once.decode("ascii")  # written with ensure_ascii, so lone surrogates in input cannot break the file
+
+    def test_missing_findings_raises_like_the_reports(self) -> None:
+        empty = os.path.join(self.tmp, "empty")
+        os.makedirs(empty)
+        with self.assertRaises(FileNotFoundError):
+            render.render_sarif(empty)
+        with self.assertRaises(FileNotFoundError):
+            render.emit_github_annotations(empty, stdout=io.StringIO())
+        bad = os.path.join(self.tmp, "bad")
+        _write_text(os.path.join(bad, "findings.json"), "{not json")
+        with self.assertRaises(render.RenderError):
+            render.render_sarif(bad)
+
+    def test_public_symbols_are_exported(self) -> None:
+        for name in ("render_sarif", "emit_github_annotations", "build_sarif", "build_github_annotations"):
+            self.assertIn(name, render.__all__)
+            self.assertTrue(callable(getattr(render, name)))
+
+
+class SarifFilteringTests(SarifTestCase):
+    def test_only_verified_quote_rows_become_results(self) -> None:
+        path, _corpus, rows = self.sarif_dir()
+        self.assertEqual([row.get("verified_quote") for row in rows], [True, True, True, False, True, False])
+        messages = [result["message"]["text"] for result in self.results(path)]
+        self.assertEqual(messages, [rows[i]["what"] for i in (0, 1, 2, 4)])
+        self.assertNotIn(RAW_FINDINGS[3]["what"], messages)
+
+    def test_relocated_row_is_verified_and_emitted(self) -> None:
+        path, _corpus, rows = self.sarif_dir()
+        self.assertEqual(rows[2]["verdict"], "relocated")
+        self.assertIn(rows[2]["what"], [result["message"]["text"] for result in self.results(path)])
+
+    def test_row_failing_the_contract_check_is_not_emitted(self) -> None:
+        corpus = Corpus()
+        rows = corpus.rows()
+        forged = dict(rows[3])
+        forged["verified_quote"] = True  # a failed row claiming a verified quote fails the frozen check
+        with self.assertRaises(ValueError):
+            C.validate_checked_finding_v2_invariants(forged, section_roles=corpus.roles, corpus_lines=corpus.lines)
+        path = write_run_dir(os.path.join(self.tmp, "forged"), corpus, [rows[0], forged], meta=corpus.meta())
+        self.assertEqual([r["message"]["text"] for r in self.results(path)], [rows[0]["what"]])
+        self.assertEqual(len(render.build_github_annotations(path)), 1)
+
+    def test_no_manifest_means_no_results(self) -> None:
+        path, _corpus, _rows = self.sarif_dir(name="nomanifest", with_manifest=False)
+        self.assertEqual(self.results(path), [])
+        self.assertEqual(render.build_github_annotations(path), [])
+
+    def test_no_verified_rows_gives_an_empty_result_list(self) -> None:
+        corpus = Corpus()
+        rows = corpus.rows()
+        path, _corpus, _rows = self.sarif_dir([rows[3], rows[5]], corpus=corpus, name="none")
+        log = render.build_sarif(path)
+        self.assertEqual(log["runs"][0]["results"], [])
+        self.assertEqual(log["version"], "2.1.0")
+
+    def test_merged_directory_uses_the_merged_rows(self) -> None:
+        path, _corpus, merged = self.merged_run()
+        results = self.results(path)
+        expected = [row for row in merged if row["verified_quote"] is True]
+        self.assertEqual(len(results), len(expected))
+        self.assertEqual([r["message"]["text"] for r in results], [row["what"] for row in expected])
+        self.assertEqual(results[0]["ruleId"], SNAP["classification"])
+
+
+class SarifMappingTests(SarifTestCase):
+    def test_level_follows_confidence(self) -> None:
+        corpus = Corpus()
+        raws = []
+        for confidence in ("high", "medium", "low"):
+            raw = dict(RAW_FINDINGS[1])
+            raw["confidence"] = confidence
+            raw["what"] = f"{confidence} finding"
+            raws.append(raw)
+        rows = [corpus.checked_row(n, raw) for n, raw in enumerate(raws, 1)]
+        path, _corpus, _rows = self.sarif_dir(rows, corpus=corpus)
+        self.assertEqual([r["level"] for r in self.results(path)], ["error", "warning", "note"])
+
+    def test_rule_id_is_snap_classification_or_the_fallback(self) -> None:
+        corpus = Corpus()
+        with_snap = corpus.checked_row(1, RAW_FINDINGS[0])
+        other_class = dict(RAW_FINDINGS[0])
+        other_class["snap_triage"] = dict(SNAP, classification=C.SNAP_CLASSIFICATIONS[-1])
+        rows = [with_snap, corpus.checked_row(2, other_class), corpus.checked_row(3, RAW_FINDINGS[1])]
+        path, _corpus, _rows = self.sarif_dir(rows, corpus=corpus)
+        self.assertEqual(
+            [r["ruleId"] for r in self.results(path)],
+            ["spec_contradiction", C.SNAP_CLASSIFICATIONS[-1], "driftread/contradiction"],
+        )
+        self.assertIsNone(rows[2].get("snap_triage"))  # snap_triage: null counts as absent
+
+    def test_section_prefix_is_stripped_from_uris(self) -> None:
+        path, _corpus, _rows = self.sarif_dir()
+        for result in self.results(path):
+            self.assertEqual(result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"], "guide.md")
+            self.assertEqual(result["relatedLocations"][0]["physicalLocation"]["artifactLocation"]["uri"], "spec.md")
+            self.assertNotIn("DOCS/", json.dumps(result["locations"]))
+            self.assertNotIn("SPEC/", json.dumps(result["relatedLocations"]))
+
+    def test_uri_is_the_manifest_repo_relpath(self) -> None:
+        corpus = Corpus()
+        self.set_relpath(corpus, GUIDE, "docs/user guide.md")
+        self.set_relpath(corpus, SPEC, "spec/protocol.md")
+        path, _corpus, _rows = self.sarif_dir(corpus=corpus)
+        result = self.results(path)[0]
+        self.assertEqual(result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"], "docs/user%20guide.md")
+        self.assertEqual(result["relatedLocations"][0]["physicalLocation"]["artifactLocation"]["uri"], "spec/protocol.md")
+
+    def test_relpath_falls_back_to_the_id_without_its_section(self) -> None:
+        relpaths = {"DOCS/guide.md": "docs/guide.md"}
+        self.assertEqual(render._sarif_relpath("DOCS/guide.md", relpaths), "docs/guide.md")
+        self.assertEqual(render._sarif_relpath("SPEC/nested/dir/spec.md", relpaths), "nested/dir/spec.md")
+        self.assertEqual(render._sarif_relpath("plain.md", {}), "plain.md")
+        self.assertIsNone(render._sarif_relpath(None, relpaths))
+        self.assertIsNone(render._sarif_relpath("", relpaths))
+
+    def test_related_location_carries_the_authority_side(self) -> None:
+        path, _corpus, rows = self.sarif_dir()
+        verified = [row for row in rows if row.get("verified_quote") is True]
+        for row, result in zip(verified, self.results(path)):
+            self.assertEqual(len(result["relatedLocations"]), 1)
+            related = result["relatedLocations"][0]
+            self.assertEqual(related["physicalLocation"]["region"], {
+                "startLine": row["authority_line_actual"],
+                "endLine": row["authority_line_end_actual"],
+            })
+            self.assertEqual(related["message"]["text"], "Contradicted authority rule: " + row["authority_quote"])
+
+    def test_hostile_text_survives_as_json_data(self) -> None:
+        path, _corpus, rows = self.sarif_dir()
+        written = render.render_sarif(path)
+        with open(written, encoding="utf-8") as handle:
+            log = json.load(handle)
+        texts = [r["message"]["text"] for r in log["runs"][0]["results"]]
+        self.assertIn(rows[4]["what"], texts)
+
+
+class GithubAnnotationTests(SarifTestCase):
+    def test_one_warning_line_per_sarif_result(self) -> None:
+        path, _corpus, rows = self.sarif_dir()
+        buffer = io.StringIO()
+        lines = render.emit_github_annotations(path, stdout=buffer)
+        self.assertEqual(buffer.getvalue(), "".join(line + "\n" for line in lines))
+        self.assertEqual(len(lines), len(self.results(path)))
+        self.assertEqual(
+            lines[0],
+            "::warning file=guide.md,line=8::The guide promises 5 retries; the specification caps retries at 3."
+            "%0AContradicted authority rule: The retry limit MUST be 3 attempts before the client gives up. (spec.md l.12)",
+        )
+        for line in lines:
+            self.assertRegex(line, r"^::warning file=[^,:]+,line=\d+(,endLine=\d+)?::")
+            self.assertNotIn("\n", line)
+            self.assertNotIn("\r", line)
+
+    def test_defaults_to_sys_stdout(self) -> None:
+        path, _corpus, _rows = self.sarif_dir()
+        saved = sys.stdout
+        sys.stdout = buffer = io.StringIO()
+        try:
+            lines = render.emit_github_annotations(path)
+        finally:
+            sys.stdout = saved
+        self.assertEqual(buffer.getvalue().splitlines(), lines)
+
+    def test_end_line_is_given_for_multi_line_quotes(self) -> None:
+        corpus = Corpus()
+        row = corpus.checked_row(1, RAW_FINDINGS[0])
+        row["target_line_end_actual"] = row["target_line_actual"] + 2
+        line = render._gh_annotation(render._Row(1, "single", "validated", row), {})
+        self.assertIsNotNone(line)
+        self.assertTrue(str(line).startswith("::warning file=guide.md,line=8,endLine=10::"))
+
+    def test_data_escaping(self) -> None:
+        self.assertEqual(render._gh_escape_data("100%"), "100%25")
+        self.assertEqual(render._gh_escape_data("a\r\nb\nc"), "a%0D%0Ab%0Ac")
+        self.assertEqual(render._gh_escape_data("%0A"), "%250A")  # % first, so existing escapes are not decoded later
+        self.assertEqual(render._gh_escape_data("a:b,c"), "a:b,c")  # : and , stay literal in the message
+
+    def test_property_escaping(self) -> None:
+        self.assertEqual(render._gh_escape_property("a:b,c%d\ne\rf"), "a%3Ab%2Cc%25d%0Ae%0Df")
+        self.assertEqual(render._gh_escape_property("%3A"), "%253A")
+
+    def test_escaping_end_to_end(self) -> None:
+        corpus = Corpus()
+        self.set_relpath(corpus, GUIDE, "docs/a:b,c%.md")
+        raw = dict(RAW_FINDINGS[0])
+        raw["what"] = "50% of retries, line 2:\nnext line\r\n::error::injected"
+        row = corpus.checked_row(1, raw)
+        path, _corpus, _rows = self.sarif_dir([row], corpus=corpus)
+        lines = render.build_github_annotations(path)
+        self.assertEqual(len(lines), 1)
+        line = lines[0]
+        self.assertTrue(line.startswith("::warning file=docs/a%3Ab%2Cc%25.md,line=8::"))
+        message = line.split("::", 2)[2]
+        self.assertTrue(message.startswith("50%25 of retries, line 2:%0Anext line%0D%0A::error::injected%0A"))
+        self.assertNotIn("\n", line)
+        self.assertEqual(line.count("\n"), 0)
+        buffer = io.StringIO()
+        render.emit_github_annotations(path, stdout=buffer)
+        self.assertEqual(len(buffer.getvalue().splitlines()), 1)
+        self.assertFalse(any(text.startswith("::error") for text in buffer.getvalue().splitlines()))
+        # The SARIF log keeps the raw text; JSON does its own escaping.
+        self.assertEqual(self.results(path)[0]["message"]["text"], raw["what"])
+
+    def test_control_and_bidi_characters_are_neutralised(self) -> None:
+        corpus = Corpus()
+        raw = dict(RAW_FINDINGS[0])
+        raw["what"] = "evil\u202eexe.md\x1b[31m red"
+        row = corpus.checked_row(1, raw)
+        path, _corpus, _rows = self.sarif_dir([row], corpus=corpus)
+        line = render.build_github_annotations(path)[0]
+        self.assertNotIn("\u202e", line)
+        self.assertNotIn("\x1b", line)
+        self.assertIn("evil\ufffdexe.md\ufffd[31m red", line)
+
+    def test_every_annotation_is_a_warning(self) -> None:
+        corpus = Corpus()
+        raws = []
+        for confidence in ("high", "medium", "low"):
+            raw = dict(RAW_FINDINGS[1])
+            raw["confidence"] = confidence
+            raws.append(raw)
+        rows = [corpus.checked_row(n, raw) for n, raw in enumerate(raws, 1)]
+        path, _corpus, _rows = self.sarif_dir(rows, corpus=corpus)
+        lines = render.build_github_annotations(path)
+        self.assertEqual(len(lines), 3)
+        self.assertTrue(all(line.startswith("::warning ") for line in lines))
+
+
 if __name__ == "__main__":
     unittest.main()
