@@ -584,13 +584,72 @@ def _write_merged_sarif(out: str, dirs: Sequence[str]) -> None:
     _die("merge --sarif needs driftlib.render (package layout); cannot render findings.sarif.json")
 
 
+def _load_sibling_render() -> Any:
+    """Load the render.py beside this file, for by-path loaders (P3 fix).
+
+    Unlike the markdown report, merge has no local fallback HTML renderer,
+    so the by-path layout (the frozen suite and the ensemble tests) needs
+    driftlib.render itself. render.py opens with `from .contracts import
+    ...`, so it can only run under its package name: register a `driftlib`
+    package shell pointing at this directory plus the contracts module this
+    module already holds, then load render.py by path as `driftlib.render`
+    — the way driftlib/verify.py loads contracts.py by path. Dies loudly
+    when no sibling render.py exists, rather than skipping report.html.
+    """
+    existing = sys.modules.get("driftlib.render")
+    if existing is not None:
+        return existing
+    import importlib.util
+    import pathlib
+    import types
+
+    rpath = pathlib.Path(__file__).resolve().with_name("render.py")
+    if not rpath.exists():
+        _die("merge: report.html needs driftlib.render; no render.py beside ensemble.py "
+             "and no package import available")
+    if "driftlib" not in sys.modules:
+        pkg = types.ModuleType("driftlib")
+        pkg.__path__ = [str(rpath.parent)]  # type: ignore[attr-defined]
+        sys.modules["driftlib"] = pkg
+    if "driftlib.contracts" not in sys.modules:
+        sys.modules["driftlib.contracts"] = C
+    spec = importlib.util.spec_from_file_location("driftlib.render", rpath)
+    if spec is None or spec.loader is None:
+        _die(f"merge: cannot load {rpath} as driftlib.render")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["driftlib.render"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _write_merged_html(out: str, dirs: Sequence[str]) -> None:
+    """Write OUT/report.html for a merged directory (01 section 7; P3 fix).
+
+    Carbon's P3 HIGH: merge never wrote report.html and never read
+    --no-html, though section 7 lists report.html among merge's outputs and
+    `check` writes it. Mirrors `_write_merged_report` / `_write_merged_sarif`:
+    the HTML renderer is driftlib.render (Duet, T-0004), called with the
+    merge's input directories passed as `run_dirs`; by-path loaders get the
+    sibling render.py via `_load_sibling_render`.
+    """
+    if __package__:
+        from . import render as _render
+    else:
+        _render = _load_sibling_render()
+    try:
+        _render.render_html_report(out, run_dirs=dirs)
+    except (OSError, ValueError) as exc:
+        _die(f"merge: cannot render report.html for {out}: {exc}")
+
+
 # ---------------------------------------------------------------- merge
 
 def merge(args: Any) -> dict[str, Any]:
     """`driftread merge OUT DIR...`: union the checked findings of several runs of ONE corpus.
 
     Writes OUT/manifest.json (v2), OUT/findings.json (33-key merged rows, each validated by
-    `validate_checked_finding_v2_invariants`), OUT/key.json (when the runs have one) and OUT/report.md.
+    `validate_checked_finding_v2_invariants`), OUT/key.json (when the runs have one), OUT/report.md
+    and OUT/report.html (unless `args.no_html`).
     Exit 1 (SystemExit) on a corpus sha256 mismatch, a missing or unreadable input, or a finding
     that cannot be upcast honestly. Returns a summary dict.
     """
@@ -674,6 +733,8 @@ def merge(args: Any) -> dict[str, Any]:
     if keys:
         _write(os.path.join(args.out, "key.json"), keys[0][1])
     _write_merged_report(args.out, dirs, manifest, merged, runs_info, notes)
+    if not getattr(args, "no_html", False):
+        _write_merged_html(args.out, dirs)
     if getattr(args, "sarif", False):
         _write_merged_sarif(args.out, dirs)
     print(f"{len(merged)} distinct findings from {len(dirs)} runs; report.md written")

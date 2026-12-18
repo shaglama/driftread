@@ -623,5 +623,41 @@ class TestFrozenAcceptance(unittest.TestCase):
             self._run_frozen(n)
 
 
+@unittest.skipIf(E is None or C is None, "ensemble.py or contracts.py not found")
+class TestMergeHtmlReport(unittest.TestCase):
+    """merge writes OUT/report.html by default and honours no_html (01 section 7).
+
+    Regression for Carbon's P3 HIGH: merge never called the HTML renderer and
+    never read the --no-html flag the merge parser defines, so report.html
+    was missing from every merged directory. These tests load ensemble by
+    path, like the rest of this file, so they also cover the by-path render
+    loading merge uses in this layout.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="t-merge-html-")
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def _two_runs(self) -> list[str]:
+        c = small_corpus()
+        r1 = write_run(os.path.join(self.tmp, "r1"), c,
+                       [v1_row(1, TGT, T_LINE, T_QUOTE, SPEC_A, 10, A_GLOBALS, FWD)])
+        r2 = write_run(os.path.join(self.tmp, "r2"), c, [])
+        return [r1, r2]
+
+    def test_merge_writes_report_html_by_default(self):
+        out = os.path.join(self.tmp, "m")
+        merge(out, self._two_runs())
+        html_path = os.path.join(out, "report.html")
+        self.assertTrue(os.path.exists(html_path))
+        self.assertIn("<!DOCTYPE html>", _read(html_path))
+
+    def test_merge_no_html_writes_no_report_html(self):
+        out = os.path.join(self.tmp, "m")
+        _quiet(E.merge, types.SimpleNamespace(out=out, dirs=self._two_runs(), no_html=True))
+        self.assertTrue(os.path.exists(os.path.join(out, "report.md")))
+        self.assertFalse(os.path.exists(os.path.join(out, "report.html")))
+
+
 if __name__ == "__main__":
     unittest.main()
