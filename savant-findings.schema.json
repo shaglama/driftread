@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/shaglama/driftread/schemas/v2/savant-findings.schema.json",
+  "title": "DriftreadSavantRawFindingsV2",
+  "description": "Raw wire output schema for SubQ Savant response_format.json_schema.schema (/v1/chat/completions). Stripped of root/field metadata annotations, this schema is structurally identical to driftlib.contracts.SAVANT_RAW_FINDINGS_SCHEMA. Checked disk artifacts (DIR/findings.json) validate against checked-findings-v2.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "findings"
+  ],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_file",
+          "target_line",
+          "target_quote",
+          "authority_file",
+          "authority_line",
+          "authority_quote",
+          "what",
+          "confidence"
+        ],
+        "properties": {
+          "target_file": {
+            "type": "string",
+            "description": "Exact SECTION/path header from ===== FILE: ... ===== in a target section."
+          },
+          "target_line": {
+            "type": "integer",
+            "description": "1-based line number of target_quote in target_file."
+          },
+          "target_quote": {
+            "type": "string",
+            "description": "Exact verbatim quote (>=20 normalized chars recommended; 8..11 chars accepted only within +-1 line)."
+          },
+          "authority_file": {
+            "type": "string",
+            "description": "Exact SECTION/path header from ===== FILE: ... ===== in an authority section."
+          },
+          "authority_line": {
+            "type": "integer",
+            "description": "1-based line number of authority_quote in authority_file."
+          },
+          "authority_quote": {
+            "type": "string",
+            "description": "Exact verbatim quote (>=20 normalized chars recommended; 8..11 chars accepted only within +-1 line)."
+          },
+          "what": {
+            "type": "string",
+            "description": "One concise factual sentence explaining what is contradicted or broken."
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

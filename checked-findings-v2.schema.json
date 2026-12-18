@@ -1,0 +1,3165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/shaglama/driftread/schemas/v2/checked-findings-v2.schema.json",
+  "title": "DriftreadCheckedFindingsV2",
+  "description": "Root array schema for DIR/findings.json written by `driftread check`, `driftread triage`, and `driftread merge`. Items match oneOf three closed variants: single-run checked row (26 keys), merged checked row (33 keys), or malformed fallback row (7 keys). Dynamic role-map and exact arithmetic/offset invariants are enforced by driftlib.contracts.validate_checked_finding_v2_invariants(row, section_roles=...).",
+  "type": "array",
+  "items": {
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "target_file",
+          "target_line",
+          "target_quote",
+          "authority_file",
+          "authority_line",
+          "authority_quote",
+          "what",
+          "confidence",
+          "target_check",
+          "target_line_actual",
+          "target_line_end_actual",
+          "target_file_resolved",
+          "target_how",
+          "authority_check",
+          "authority_line_actual",
+          "authority_line_end_actual",
+          "authority_file_resolved",
+          "authority_how",
+          "cited",
+          "verdict",
+          "verified_quote",
+          "distance_bytes",
+          "distance_tokens",
+          "problems",
+          "snap_triage"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "target_file": {
+            "type": "string"
+          },
+          "target_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "target_quote": {
+            "type": "string"
+          },
+          "authority_file": {
+            "type": "string"
+          },
+          "authority_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "authority_quote": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "target_check": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "near",
+              "relocated",
+              "far_ambiguous",
+              "not found",
+              "too short",
+              "no such file",
+              "ambiguous file",
+              "bad line"
+            ]
+          },
+          "target_line_actual": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "target_line_end_actual": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "target_file_resolved": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[^/]+/.+$"
+          },
+          "target_how": {
+            "type": "string",
+            "pattern": "^(?:file by quote(?:, short-exact)?(?:, loose(?::markup)?)?|short-exact(?:, loose(?::markup)?)?|loose(?::markup)?)?$"
+          },
+          "authority_check": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "near",
+              "relocated",
+              "far_ambiguous",
+              "not found",
+              "too short",
+              "no such file",
+              "ambiguous file",
+              "bad line"
+            ]
+          },
+          "authority_line_actual": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "authority_line_end_actual": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "authority_file_resolved": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[^/]+/.+$"
+          },
+          "authority_how": {
+            "type": "string",
+            "pattern": "^(?:file by quote(?:, short-exact)?(?:, loose(?::markup)?)?|short-exact(?:, loose(?::markup)?)?|loose(?::markup)?)?$"
+          },
+          "cited": {
+            "type": "boolean",
+            "description": "True iff verdict == 'cited' (both quotes exact/near <=50 lines in required roles; v1 compatible)."
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "cited",
+              "relocated",
+              "failed"
+            ]
+          },
+          "verified_quote": {
+            "type": "boolean",
+            "description": "True iff verdict in ('cited', 'relocated') (both quotes matched in required role sections)."
+          },
+          "distance_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "Exact UTF-8 byte distance (>=1 across distinct target/authority files) in corpus.prefix.md; null when verdict == 'failed'."
+          },
+          "distance_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Estimated token separation scaled from distance_bytes by whole-prompt token/byte density (not an exact local BPE count); null when verdict == 'failed'."
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "snap_triage": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "model",
+              "genuine_prob",
+              "classification",
+              "classification_confidence",
+              "severity_score"
+            ],
+            "properties": {
+              "model": {
+                "type": "string",
+                "minLength": 1
+              },
+              "genuine_prob": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.0
+              },
+              "classification": {
+                "type": "string",
+                "enum": [
+                  "spec_contradiction",
+                  "doc_overclaim",
+                  "code_defect",
+                  "authority_ambiguity",
+                  "false_positive_scope",
+                  "wording_nit"
+                ]
+              },
+              "classification_confidence": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.0
+              },
+              "severity_score": {
+                "type": "number",
+                "minimum": 1.0,
+                "maximum": 5.0
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "verdict": {
+                  "const": "cited"
+                }
+              },
+              "required": [
+                "verdict"
+              ]
+            },
+            "then": {
+              "properties": {
+                "cited": {
+                  "const": true
+                },
+                "verified_quote": {
+                  "const": true
+                },
+                "target_check": {
+                  "enum": [
+                    "exact",
+                    "near"
+                  ]
+                },
+                "authority_check": {
+                  "enum": [
+                    "exact",
+                    "near"
+                  ]
+                },
+                "target_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "distance_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "distance_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "problems": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "verdict": {
+                  "const": "relocated"
+                }
+              },
+              "required": [
+                "verdict"
+              ]
+            },
+            "then": {
+              "properties": {
+                "cited": {
+                  "const": false
+                },
+                "verified_quote": {
+                  "const": true
+                },
+                "target_check": {
+                  "enum": [
+                    "exact",
+                    "near",
+                    "relocated"
+                  ]
+                },
+                "authority_check": {
+                  "enum": [
+                    "exact",
+                    "near",
+                    "relocated"
+                  ]
+                },
+                "target_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "distance_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "distance_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "problems": {
+                  "minItems": 1
+                }
+              },
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_check": {
+                      "const": "relocated"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "authority_check": {
+                      "const": "relocated"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "verdict": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "verdict"
+              ]
+            },
+            "then": {
+              "properties": {
+                "cited": {
+                  "const": false
+                },
+                "verified_quote": {
+                  "const": false
+                },
+                "distance_bytes": {
+                  "type": "null"
+                },
+                "distance_tokens": {
+                  "type": "null"
+                },
+                "snap_triage": {
+                  "type": "null"
+                },
+                "problems": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "verdict": {
+                  "const": "failed"
+                },
+                "target_check": {
+                  "enum": [
+                    "exact",
+                    "near",
+                    "relocated"
+                  ]
+                },
+                "authority_check": {
+                  "enum": [
+                    "exact",
+                    "near",
+                    "relocated"
+                  ]
+                }
+              },
+              "required": [
+                "verdict",
+                "target_check",
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "problems": {
+                  "contains": {
+                    "type": "string",
+                    "pattern": "(?:[Ss][Ee][Cc][Tt][Ii][Oo][Nn]|[Rr][Oo][Ll][Ee])"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "const": "exact"
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "target_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "enum": [
+                    "near",
+                    "far_ambiguous"
+                  ]
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "target_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "target_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "const": "relocated"
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "target_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "target_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "const": "not found"
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "target_line_actual": {
+                  "type": "null"
+                },
+                "target_line_end_actual": {
+                  "type": "null"
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "target_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "file by quote|short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "const": "bad line"
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_line": {
+                  "type": "null"
+                },
+                "target_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "target_line_actual": {
+                  "type": "null"
+                },
+                "target_line_end_actual": {
+                  "type": "null"
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "target_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "const": "too short"
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_line_actual": {
+                  "type": "null"
+                },
+                "target_line_end_actual": {
+                  "type": "null"
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "target_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "file by quote|short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "enum": [
+                    "no such file",
+                    "ambiguous file"
+                  ]
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_line_actual": {
+                  "type": "null"
+                },
+                "target_line_end_actual": {
+                  "type": "null"
+                },
+                "target_file_resolved": {
+                  "type": "null"
+                },
+                "target_how": {
+                  "const": ""
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "const": "exact"
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "authority_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "enum": [
+                    "near",
+                    "far_ambiguous"
+                  ]
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "authority_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "const": "relocated"
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "authority_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "const": "not found"
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "authority_line_actual": {
+                  "type": "null"
+                },
+                "authority_line_end_actual": {
+                  "type": "null"
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "file by quote|short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "const": "bad line"
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_line": {
+                  "type": "null"
+                },
+                "authority_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "authority_line_actual": {
+                  "type": "null"
+                },
+                "authority_line_end_actual": {
+                  "type": "null"
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "const": "too short"
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_line_actual": {
+                  "type": "null"
+                },
+                "authority_line_end_actual": {
+                  "type": "null"
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "file by quote|short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "enum": [
+                    "no such file",
+                    "ambiguous file"
+                  ]
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_line_actual": {
+                  "type": "null"
+                },
+                "authority_line_end_actual": {
+                  "type": "null"
+                },
+                "authority_file_resolved": {
+                  "type": "null"
+                },
+                "authority_how": {
+                  "const": ""
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "target_file",
+          "target_line",
+          "target_quote",
+          "authority_file",
+          "authority_line",
+          "authority_quote",
+          "what",
+          "confidence",
+          "target_check",
+          "target_line_actual",
+          "target_line_end_actual",
+          "target_file_resolved",
+          "target_how",
+          "authority_check",
+          "authority_line_actual",
+          "authority_line_end_actual",
+          "authority_file_resolved",
+          "authority_how",
+          "cited",
+          "verdict",
+          "verified_quote",
+          "distance_bytes",
+          "distance_tokens",
+          "problems",
+          "snap_triage",
+          "file",
+          "runs",
+          "cited_in",
+          "relocated_in",
+          "verified_in",
+          "distinct_claims",
+          "members"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "target_file": {
+            "type": "string"
+          },
+          "target_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "target_quote": {
+            "type": "string"
+          },
+          "authority_file": {
+            "type": "string"
+          },
+          "authority_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "authority_quote": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "target_check": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "near",
+              "relocated",
+              "far_ambiguous",
+              "not found",
+              "too short",
+              "no such file",
+              "ambiguous file",
+              "bad line"
+            ]
+          },
+          "target_line_actual": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "target_line_end_actual": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "target_file_resolved": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[^/]+/.+$"
+          },
+          "target_how": {
+            "type": "string",
+            "pattern": "^(?:file by quote(?:, short-exact)?(?:, loose(?::markup)?)?|short-exact(?:, loose(?::markup)?)?|loose(?::markup)?)?$"
+          },
+          "authority_check": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "near",
+              "relocated",
+              "far_ambiguous",
+              "not found",
+              "too short",
+              "no such file",
+              "ambiguous file",
+              "bad line"
+            ]
+          },
+          "authority_line_actual": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "authority_line_end_actual": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "authority_file_resolved": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[^/]+/.+$"
+          },
+          "authority_how": {
+            "type": "string",
+            "pattern": "^(?:file by quote(?:, short-exact)?(?:, loose(?::markup)?)?|short-exact(?:, loose(?::markup)?)?|loose(?::markup)?)?$"
+          },
+          "cited": {
+            "type": "boolean",
+            "description": "True iff verdict == 'cited' (both quotes exact/near <=50 lines in required roles; v1 compatible)."
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "cited",
+              "relocated",
+              "failed"
+            ]
+          },
+          "verified_quote": {
+            "type": "boolean",
+            "description": "True iff verdict in ('cited', 'relocated') (both quotes matched in required role sections)."
+          },
+          "distance_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "Exact UTF-8 byte distance (>=1 across distinct target/authority files) in corpus.prefix.md; null when verdict == 'failed'."
+          },
+          "distance_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Estimated token separation scaled from distance_bytes by whole-prompt token/byte density (not an exact local BPE count); null when verdict == 'failed'."
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "snap_triage": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "model",
+              "genuine_prob",
+              "classification",
+              "classification_confidence",
+              "severity_score"
+            ],
+            "properties": {
+              "model": {
+                "type": "string",
+                "minLength": 1
+              },
+              "genuine_prob": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.0
+              },
+              "classification": {
+                "type": "string",
+                "enum": [
+                  "spec_contradiction",
+                  "doc_overclaim",
+                  "code_defect",
+                  "authority_ambiguity",
+                  "false_positive_scope",
+                  "wording_nit"
+                ]
+              },
+              "classification_confidence": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.0
+              },
+              "severity_score": {
+                "type": "number",
+                "minimum": 1.0,
+                "maximum": 5.0
+              }
+            }
+          },
+          "file": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[^/]+/.+$"
+          },
+          "runs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "cited_in": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "relocated_in": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "verified_in": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "distinct_claims": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "members": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "n",
+                "target_file",
+                "target_line",
+                "target_quote",
+                "authority_file",
+                "authority_line",
+                "authority_quote",
+                "what",
+                "confidence",
+                "target_check",
+                "target_line_actual",
+                "target_line_end_actual",
+                "target_file_resolved",
+                "target_how",
+                "authority_check",
+                "authority_line_actual",
+                "authority_line_end_actual",
+                "authority_file_resolved",
+                "authority_how",
+                "cited",
+                "verdict",
+                "verified_quote",
+                "distance_bytes",
+                "distance_tokens",
+                "problems",
+                "snap_triage"
+              ],
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_file": {
+                  "type": "string"
+                },
+                "target_line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "target_quote": {
+                  "type": "string"
+                },
+                "authority_file": {
+                  "type": "string"
+                },
+                "authority_line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "authority_quote": {
+                  "type": "string"
+                },
+                "what": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                },
+                "target_check": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "near",
+                    "relocated",
+                    "far_ambiguous",
+                    "not found",
+                    "too short",
+                    "no such file",
+                    "ambiguous file",
+                    "bad line"
+                  ]
+                },
+                "target_line_actual": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "target_line_end_actual": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "target_file_resolved": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[^/]+/.+$"
+                },
+                "target_how": {
+                  "type": "string",
+                  "pattern": "^(?:file by quote(?:, short-exact)?(?:, loose(?::markup)?)?|short-exact(?:, loose(?::markup)?)?|loose(?::markup)?)?$"
+                },
+                "authority_check": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "near",
+                    "relocated",
+                    "far_ambiguous",
+                    "not found",
+                    "too short",
+                    "no such file",
+                    "ambiguous file",
+                    "bad line"
+                  ]
+                },
+                "authority_line_actual": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "authority_line_end_actual": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "authority_file_resolved": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_how": {
+                  "type": "string",
+                  "pattern": "^(?:file by quote(?:, short-exact)?(?:, loose(?::markup)?)?|short-exact(?:, loose(?::markup)?)?|loose(?::markup)?)?$"
+                },
+                "cited": {
+                  "type": "boolean",
+                  "description": "True iff verdict == 'cited' (both quotes exact/near <=50 lines in required roles; v1 compatible)."
+                },
+                "verdict": {
+                  "type": "string",
+                  "enum": [
+                    "cited",
+                    "relocated",
+                    "failed"
+                  ]
+                },
+                "verified_quote": {
+                  "type": "boolean",
+                  "description": "True iff verdict in ('cited', 'relocated') (both quotes matched in required role sections)."
+                },
+                "distance_bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "description": "Exact UTF-8 byte distance (>=1 across distinct target/authority files) in corpus.prefix.md; null when verdict == 'failed'."
+                },
+                "distance_tokens": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Estimated token separation scaled from distance_bytes by whole-prompt token/byte density (not an exact local BPE count); null when verdict == 'failed'."
+                },
+                "problems": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "snap_triage": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "required": [
+                    "model",
+                    "genuine_prob",
+                    "classification",
+                    "classification_confidence",
+                    "severity_score"
+                  ],
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "genuine_prob": {
+                      "type": "number",
+                      "minimum": 0.0,
+                      "maximum": 1.0
+                    },
+                    "classification": {
+                      "type": "string",
+                      "enum": [
+                        "spec_contradiction",
+                        "doc_overclaim",
+                        "code_defect",
+                        "authority_ambiguity",
+                        "false_positive_scope",
+                        "wording_nit"
+                      ]
+                    },
+                    "classification_confidence": {
+                      "type": "number",
+                      "minimum": 0.0,
+                      "maximum": 1.0
+                    },
+                    "severity_score": {
+                      "type": "number",
+                      "minimum": 1.0,
+                      "maximum": 5.0
+                    }
+                  }
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "verdict": {
+                        "const": "cited"
+                      }
+                    },
+                    "required": [
+                      "verdict"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "cited": {
+                        "const": true
+                      },
+                      "verified_quote": {
+                        "const": true
+                      },
+                      "target_check": {
+                        "enum": [
+                          "exact",
+                          "near"
+                        ]
+                      },
+                      "authority_check": {
+                        "enum": [
+                          "exact",
+                          "near"
+                        ]
+                      },
+                      "target_line": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_line": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_line_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_line_end_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "authority_line_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_line_end_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "distance_bytes": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "distance_tokens": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "problems": {
+                        "maxItems": 0
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "verdict": {
+                        "const": "relocated"
+                      }
+                    },
+                    "required": [
+                      "verdict"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "cited": {
+                        "const": false
+                      },
+                      "verified_quote": {
+                        "const": true
+                      },
+                      "target_check": {
+                        "enum": [
+                          "exact",
+                          "near",
+                          "relocated"
+                        ]
+                      },
+                      "authority_check": {
+                        "enum": [
+                          "exact",
+                          "near",
+                          "relocated"
+                        ]
+                      },
+                      "target_line_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_line_end_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "authority_line_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_line_end_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "distance_bytes": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "distance_tokens": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "problems": {
+                        "minItems": 1
+                      }
+                    },
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "target_check": {
+                            "const": "relocated"
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "authority_check": {
+                            "const": "relocated"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "verdict": {
+                        "const": "failed"
+                      }
+                    },
+                    "required": [
+                      "verdict"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "cited": {
+                        "const": false
+                      },
+                      "verified_quote": {
+                        "const": false
+                      },
+                      "distance_bytes": {
+                        "type": "null"
+                      },
+                      "distance_tokens": {
+                        "type": "null"
+                      },
+                      "snap_triage": {
+                        "type": "null"
+                      },
+                      "problems": {
+                        "minItems": 1
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "verdict": {
+                        "const": "failed"
+                      },
+                      "target_check": {
+                        "enum": [
+                          "exact",
+                          "near",
+                          "relocated"
+                        ]
+                      },
+                      "authority_check": {
+                        "enum": [
+                          "exact",
+                          "near",
+                          "relocated"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "verdict",
+                      "target_check",
+                      "authority_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "problems": {
+                        "contains": {
+                          "type": "string",
+                          "pattern": "(?:[Ss][Ee][Cc][Tt][Ii][Oo][Nn]|[Rr][Oo][Ll][Ee])"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "target_check": {
+                        "const": "exact"
+                      }
+                    },
+                    "required": [
+                      "target_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "target_line": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_quote": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "target_line_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_line_end_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "target_check": {
+                        "enum": [
+                          "near",
+                          "far_ambiguous"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "target_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "target_line": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_quote": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "target_line_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_line_end_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "target_how": {
+                        "type": "string",
+                        "not": {
+                          "pattern": "short-exact"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "target_check": {
+                        "const": "relocated"
+                      }
+                    },
+                    "required": [
+                      "target_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "target_quote": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "target_line_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_line_end_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "target_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "target_how": {
+                        "type": "string",
+                        "not": {
+                          "pattern": "short-exact"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "target_check": {
+                        "const": "not found"
+                      }
+                    },
+                    "required": [
+                      "target_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "target_quote": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "target_line_actual": {
+                        "type": "null"
+                      },
+                      "target_line_end_actual": {
+                        "type": "null"
+                      },
+                      "target_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "target_how": {
+                        "type": "string",
+                        "not": {
+                          "pattern": "file by quote|short-exact"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "target_check": {
+                        "const": "bad line"
+                      }
+                    },
+                    "required": [
+                      "target_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "target_line": {
+                        "type": "null"
+                      },
+                      "target_quote": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "target_line_actual": {
+                        "type": "null"
+                      },
+                      "target_line_end_actual": {
+                        "type": "null"
+                      },
+                      "target_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "target_how": {
+                        "type": "string",
+                        "not": {
+                          "pattern": "short-exact"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "target_check": {
+                        "const": "too short"
+                      }
+                    },
+                    "required": [
+                      "target_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "target_line_actual": {
+                        "type": "null"
+                      },
+                      "target_line_end_actual": {
+                        "type": "null"
+                      },
+                      "target_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "target_how": {
+                        "type": "string",
+                        "not": {
+                          "pattern": "file by quote|short-exact"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "target_check": {
+                        "enum": [
+                          "no such file",
+                          "ambiguous file"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "target_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "target_line_actual": {
+                        "type": "null"
+                      },
+                      "target_line_end_actual": {
+                        "type": "null"
+                      },
+                      "target_file_resolved": {
+                        "type": "null"
+                      },
+                      "target_how": {
+                        "const": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "authority_check": {
+                        "const": "exact"
+                      }
+                    },
+                    "required": [
+                      "authority_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "authority_line": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_quote": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "authority_line_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_line_end_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "authority_check": {
+                        "enum": [
+                          "near",
+                          "far_ambiguous"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "authority_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "authority_line": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_quote": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "authority_line_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_line_end_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "authority_how": {
+                        "type": "string",
+                        "not": {
+                          "pattern": "short-exact"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "authority_check": {
+                        "const": "relocated"
+                      }
+                    },
+                    "required": [
+                      "authority_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "authority_quote": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "authority_line_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_line_end_actual": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "authority_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "authority_how": {
+                        "type": "string",
+                        "not": {
+                          "pattern": "short-exact"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "authority_check": {
+                        "const": "not found"
+                      }
+                    },
+                    "required": [
+                      "authority_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "authority_quote": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "authority_line_actual": {
+                        "type": "null"
+                      },
+                      "authority_line_end_actual": {
+                        "type": "null"
+                      },
+                      "authority_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "authority_how": {
+                        "type": "string",
+                        "not": {
+                          "pattern": "file by quote|short-exact"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "authority_check": {
+                        "const": "bad line"
+                      }
+                    },
+                    "required": [
+                      "authority_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "authority_line": {
+                        "type": "null"
+                      },
+                      "authority_quote": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "authority_line_actual": {
+                        "type": "null"
+                      },
+                      "authority_line_end_actual": {
+                        "type": "null"
+                      },
+                      "authority_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "authority_how": {
+                        "type": "string",
+                        "not": {
+                          "pattern": "short-exact"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "authority_check": {
+                        "const": "too short"
+                      }
+                    },
+                    "required": [
+                      "authority_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "authority_line_actual": {
+                        "type": "null"
+                      },
+                      "authority_line_end_actual": {
+                        "type": "null"
+                      },
+                      "authority_file_resolved": {
+                        "type": "string",
+                        "pattern": "^[^/]+/.+$"
+                      },
+                      "authority_how": {
+                        "type": "string",
+                        "not": {
+                          "pattern": "file by quote|short-exact"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "authority_check": {
+                        "enum": [
+                          "no such file",
+                          "ambiguous file"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "authority_check"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "authority_line_actual": {
+                        "type": "null"
+                      },
+                      "authority_line_end_actual": {
+                        "type": "null"
+                      },
+                      "authority_file_resolved": {
+                        "type": "null"
+                      },
+                      "authority_how": {
+                        "const": ""
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "verdict": {
+                  "const": "cited"
+                }
+              },
+              "required": [
+                "verdict"
+              ]
+            },
+            "then": {
+              "properties": {
+                "cited": {
+                  "const": true
+                },
+                "verified_quote": {
+                  "const": true
+                },
+                "target_check": {
+                  "enum": [
+                    "exact",
+                    "near"
+                  ]
+                },
+                "authority_check": {
+                  "enum": [
+                    "exact",
+                    "near"
+                  ]
+                },
+                "target_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "distance_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "distance_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "problems": {
+                  "maxItems": 0
+                },
+                "file": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "cited_in": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "verified_in": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "members": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "verdict": {
+                        "const": "cited"
+                      }
+                    },
+                    "required": [
+                      "verdict"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "verdict": {
+                  "const": "relocated"
+                }
+              },
+              "required": [
+                "verdict"
+              ]
+            },
+            "then": {
+              "properties": {
+                "cited": {
+                  "const": false
+                },
+                "verified_quote": {
+                  "const": true
+                },
+                "target_check": {
+                  "enum": [
+                    "exact",
+                    "near",
+                    "relocated"
+                  ]
+                },
+                "authority_check": {
+                  "enum": [
+                    "exact",
+                    "near",
+                    "relocated"
+                  ]
+                },
+                "target_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "distance_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "distance_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "problems": {
+                  "minItems": 1
+                },
+                "file": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "cited_in": {
+                  "const": 0
+                },
+                "relocated_in": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "verified_in": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "members": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "verdict": {
+                        "const": "relocated"
+                      }
+                    },
+                    "required": [
+                      "verdict"
+                    ]
+                  }
+                }
+              },
+              "anyOf": [
+                {
+                  "properties": {
+                    "target_check": {
+                      "const": "relocated"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "authority_check": {
+                      "const": "relocated"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "verdict": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "verdict"
+              ]
+            },
+            "then": {
+              "properties": {
+                "cited": {
+                  "const": false
+                },
+                "verified_quote": {
+                  "const": false
+                },
+                "distance_bytes": {
+                  "type": "null"
+                },
+                "distance_tokens": {
+                  "type": "null"
+                },
+                "snap_triage": {
+                  "type": "null"
+                },
+                "problems": {
+                  "minItems": 1
+                },
+                "cited_in": {
+                  "const": 0
+                },
+                "relocated_in": {
+                  "const": 0
+                },
+                "verified_in": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "verdict": {
+                  "const": "failed"
+                },
+                "target_check": {
+                  "enum": [
+                    "exact",
+                    "near",
+                    "relocated"
+                  ]
+                },
+                "authority_check": {
+                  "enum": [
+                    "exact",
+                    "near",
+                    "relocated"
+                  ]
+                }
+              },
+              "required": [
+                "verdict",
+                "target_check",
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "problems": {
+                  "contains": {
+                    "type": "string",
+                    "pattern": "(?:[Ss][Ee][Cc][Tt][Ii][Oo][Nn]|[Rr][Oo][Ll][Ee])"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "const": "exact"
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "target_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "enum": [
+                    "near",
+                    "far_ambiguous"
+                  ]
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "target_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "target_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "const": "relocated"
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "target_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "target_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "const": "not found"
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "target_line_actual": {
+                  "type": "null"
+                },
+                "target_line_end_actual": {
+                  "type": "null"
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "target_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "file by quote|short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "const": "bad line"
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_line": {
+                  "type": "null"
+                },
+                "target_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "target_line_actual": {
+                  "type": "null"
+                },
+                "target_line_end_actual": {
+                  "type": "null"
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "target_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "const": "too short"
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_line_actual": {
+                  "type": "null"
+                },
+                "target_line_end_actual": {
+                  "type": "null"
+                },
+                "target_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "target_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "file by quote|short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target_check": {
+                  "enum": [
+                    "no such file",
+                    "ambiguous file"
+                  ]
+                }
+              },
+              "required": [
+                "target_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "target_line_actual": {
+                  "type": "null"
+                },
+                "target_line_end_actual": {
+                  "type": "null"
+                },
+                "target_file_resolved": {
+                  "type": "null"
+                },
+                "target_how": {
+                  "const": ""
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "const": "exact"
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "authority_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "enum": [
+                    "near",
+                    "far_ambiguous"
+                  ]
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "authority_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "const": "relocated"
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "authority_line_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_line_end_actual": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "const": "not found"
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "authority_line_actual": {
+                  "type": "null"
+                },
+                "authority_line_end_actual": {
+                  "type": "null"
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "file by quote|short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "const": "bad line"
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_line": {
+                  "type": "null"
+                },
+                "authority_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "authority_line_actual": {
+                  "type": "null"
+                },
+                "authority_line_end_actual": {
+                  "type": "null"
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "const": "too short"
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_line_actual": {
+                  "type": "null"
+                },
+                "authority_line_end_actual": {
+                  "type": "null"
+                },
+                "authority_file_resolved": {
+                  "type": "string",
+                  "pattern": "^[^/]+/.+$"
+                },
+                "authority_how": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "file by quote|short-exact"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority_check": {
+                  "enum": [
+                    "no such file",
+                    "ambiguous file"
+                  ]
+                }
+              },
+              "required": [
+                "authority_check"
+              ]
+            },
+            "then": {
+              "properties": {
+                "authority_line_actual": {
+                  "type": "null"
+                },
+                "authority_line_end_actual": {
+                  "type": "null"
+                },
+                "authority_file_resolved": {
+                  "type": "null"
+                },
+                "authority_how": {
+                  "const": ""
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "raw",
+          "cited",
+          "verdict",
+          "verified_quote",
+          "problem",
+          "problems"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "raw": {
+            "description": "Non-object raw JSON element emitted in --no-structured fallback mode.",
+            "not": {
+              "type": "object"
+            }
+          },
+          "cited": {
+            "const": false
+          },
+          "verdict": {
+            "const": "failed"
+          },
+          "verified_quote": {
+            "const": false
+          },
+          "problem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "problems": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    ]
+  }
+}
