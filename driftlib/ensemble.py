@@ -566,6 +566,24 @@ def _write_merged_report(out: str, dirs: Sequence[str], manifest: Mapping[str, A
     _write(os.path.join(out, "report.md"), render_merged_report(manifest, merged, runs_info, notes))
 
 
+def _write_merged_sarif(out: str, dirs: Sequence[str]) -> None:
+    """Write OUT/findings.sarif.json for a merged directory (`merge --sarif`, E2).
+
+    Mirrors `_write_merged_report`: the SARIF renderer is driftlib.render
+    (Team Duet, T-0003), called with the merge's input directories passed as
+    `run_dirs`. By-path loaders have no package render module to call, so
+    the flag fails loudly there instead of silently writing nothing.
+    """
+    if __package__:
+        from . import render as _render
+        try:
+            _render.render_sarif(out, run_dirs=dirs)
+        except (OSError, ValueError) as exc:
+            _die(f"merge: cannot render findings.sarif.json for {out}: {exc}")
+        return
+    _die("merge --sarif needs driftlib.render (package layout); cannot render findings.sarif.json")
+
+
 # ---------------------------------------------------------------- merge
 
 def merge(args: Any) -> dict[str, Any]:
@@ -656,6 +674,8 @@ def merge(args: Any) -> dict[str, Any]:
     if keys:
         _write(os.path.join(args.out, "key.json"), keys[0][1])
     _write_merged_report(args.out, dirs, manifest, merged, runs_info, notes)
+    if getattr(args, "sarif", False):
+        _write_merged_sarif(args.out, dirs)
     print(f"{len(merged)} distinct findings from {len(dirs)} runs; report.md written")
     _, totals = _telemetry_rows(runs_info)
     return {"out": args.out, "runs": labels, "findings": len(merged), "telemetry": totals, "notes": list(notes)}
