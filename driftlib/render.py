@@ -25,8 +25,8 @@ Rules this module holds itself to:
   loses control, surrogate and bidi-override characters, and never lands in a URL attribute.
 - report.html is one file with no script and no external reference of any kind.
 
-SARIF and GitHub annotations (`render_sarif`, `emit_github_annotations`) belong to Team Duet and
-are not in this file yet.
+SARIF and GitHub annotations (`render_sarif`, `emit_github_annotations`) are Team Duet's,
+appended as section 8 at the end of this file (T-0003).
 """
 from __future__ import annotations
 
