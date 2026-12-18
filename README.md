@@ -135,7 +135,7 @@ So on code, as on docs, driftread is a precise second reader, not a replacement 
 | run | effort | time | output tokens | findings | true |
 |---|---|---:|---:|---:|---:|
 | 1 | low | 5.0 min | 20,566 | 3 | 3 |
-| 2 | low | 16.7 min | 64,338 | 7 | 7 |
+| 2 | low | 16.7 min | 64,338 | 8 | 7 |
 | 3 | low | 15.3 min | 74,395 | 9 | 9 |
 
 **The checks:** the 19 cited findings make 10 distinct claims. We checked every one against the source ([CHECKED](results/nikos-2026-12-15-CHECKED.md)).
