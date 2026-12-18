@@ -151,7 +151,6 @@ def build_parser():
     p.add_argument("--max-tokens", type=int)
     p.add_argument("--no-structured", action="store_true")
     p.add_argument("--fail-on-cited", action="store_true")
-    p.add_argument("--snap", action="store_true")
     p.add_argument("--fetch", action="store_true")
     p.set_defaults(func=_all)
 
